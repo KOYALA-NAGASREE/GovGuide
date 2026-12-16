@@ -1,0 +1,6 @@
+{
+  "name": "GovGuide",
+  "description": "Citizen-focused smart government scheme discovery and rule-based eligibility platform.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
