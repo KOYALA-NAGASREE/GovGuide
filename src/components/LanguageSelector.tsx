@@ -199,7 +199,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       {isOpen && (
         <div
           id="all-indian-languages-dropdown"
-          className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-slate-200 animate-in fade-in slide-in-from-top-2 duration-150"
+          className="fixed inset-x-3 top-24 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-w-full bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-slate-200 animate-in fade-in slide-in-from-top-2 duration-150"
         >
           {/* Header */}
           <div className="p-3.5 bg-slate-950/80 border-b border-slate-800">

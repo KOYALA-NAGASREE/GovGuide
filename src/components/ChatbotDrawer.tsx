@@ -25,22 +25,25 @@ import {
   Calendar,
   Layers,
   History,
-  Search
+  Search,
+  Headphones
 } from 'lucide-react';
-import { Scheme, Language, UserProfile, Category } from '../types';
+import { Scheme, Language, UserProfile } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { CategoryIcon, getCategoryBadgeClasses } from './CategoryIcon';
 import { ChatMessage, processChatQuery } from '../utils/aiAssistant';
-import { playTextToSpeech, stopTextToSpeech, isSpeechPlaying } from '../utils/speechSynthesis';
+import { playTextToSpeech, stopTextToSpeech } from '../utils/speechSynthesis';
 import { UI_STRINGS } from '../utils/translations';
 import { evaluateSchemeEligibility } from '../utils/eligibilityEngine';
 import { getOfficialApplicationUrl } from '../utils/officialLinks';
+import { VoiceAssistantMode } from './VoiceAssistantMode';
 
 interface ChatbotDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   schemes: Scheme[];
   language: Language;
+  onChangeLanguage?: (lang: Language) => void;
   userProfile: UserProfile;
   setUserProfile: React.Dispatch<React.SetStateAction<UserProfile>>;
   onSelectScheme: (scheme: Scheme) => void;
@@ -50,6 +53,8 @@ interface ChatbotDrawerProps {
   onToggleCompare: (scheme: Scheme) => void;
   isFullScreenMode?: boolean;
   onToggleFullScreen?: () => void;
+  initialMode?: 'text' | 'voice';
+  onNavigateTab?: (tab: string) => void;
 }
 
 export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
@@ -57,6 +62,7 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
   onClose,
   schemes,
   language,
+  onChangeLanguage,
   userProfile,
   setUserProfile,
   onSelectScheme,
@@ -65,8 +71,19 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
   comparedSchemes,
   onToggleCompare,
   isFullScreenMode = false,
-  onToggleFullScreen
+  onToggleFullScreen,
+  initialMode = 'text',
+  onNavigateTab
 }) => {
+  const [assistantMode, setAssistantMode] = useState<'text' | 'voice'>(initialMode);
+
+  useEffect(() => {
+    if (isOpen) {
+      setAssistantMode(initialMode);
+    } else {
+      stopTextToSpeech();
+    }
+  }, [isOpen, initialMode]);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome-1',
@@ -143,9 +160,9 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
     }
   }, [isOpen, messages]);
 
-  const handleSendMessage = async (textToSend?: string) => {
+  const handleSendMessage = async (textToSend?: string): Promise<ChatMessage | null> => {
     const query = (textToSend || inputQuery).trim();
-    if (!query || isLoading) return;
+    if (!query || isLoading) return null;
 
     saveRecentSearch(query);
 
@@ -183,17 +200,17 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
       };
 
       setMessages(prev => [...prev, assistantMessage]);
+      return assistantMessage;
     } catch (err) {
       console.error('Chat error:', err);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `error-${Date.now()}`,
-          sender: 'assistant',
-          text: 'I apologize, but I encountered an error searching the official database. Please try again with a specific keyword like "farmers", "scholarship", or "health".',
-          timestamp: 'Just now'
-        }
-      ]);
+      const fallbackMsg: ChatMessage = {
+        id: `error-${Date.now()}`,
+        sender: 'assistant',
+        text: 'I apologize, but I encountered an error searching the scheme reference database. Please try again with a specific keyword like "farmers", "scholarship", or "health".',
+        timestamp: 'Just now'
+      };
+      setMessages(prev => [...prev, fallbackMsg]);
+      return fallbackMsg;
     } finally {
       setIsLoading(false);
     }
@@ -290,38 +307,38 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
     <div 
       className={`fixed z-50 transition-all duration-300 flex flex-col bg-white shadow-2xl border border-slate-200 overflow-hidden ${
         isFullScreenMode
-          ? 'inset-0 w-full h-full rounded-none'
-          : 'bottom-4 right-4 w-full sm:w-[480px] md:w-[540px] h-[92vh] sm:h-[680px] max-h-[92vh] rounded-2xl'
+          ? 'inset-0 w-full h-[100dvh] rounded-none'
+          : 'inset-0 w-full h-[100dvh] rounded-none sm:inset-auto sm:bottom-4 sm:right-4 sm:w-[480px] md:w-[540px] sm:h-[680px] sm:max-h-[90dvh] sm:rounded-2xl'
       }`}
     >
       {/* Top Assistant Header */}
-      <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800 flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="relative">
+      <div className="bg-slate-900 text-white px-4 sm:px-5 py-3 flex items-center justify-between border-b border-slate-800 flex-shrink-0 gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative shrink-0">
             <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md">
               <Sparkles className="w-5 h-5" />
             </div>
             <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
           </div>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold tracking-tight text-white">GovGuide AI Assistant</h2>
-              <span className="text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800 px-1.5 py-0.2 rounded-full">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-sm font-bold tracking-tight text-white truncate">GovGuide Assistant</h2>
+              <span className="text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800 px-1.5 py-0.2 rounded-full whitespace-nowrap">
                 4,670+ Schemes
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              Instant eligibility • Natural language query • Direct portal links
+            <p className="text-[11px] text-slate-400 truncate">
+              Instant eligibility • Text &amp; Voice • Direct portal links
             </p>
           </div>
         </div>
 
         {/* Header Controls */}
-        <div className="flex items-center gap-1.5 text-slate-400">
+        <div className="flex items-center gap-1 text-slate-400 shrink-0">
           <button
             onClick={handleClearChat}
-            className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+            className="p-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
             title="Clear Chat History"
             aria-label="Clear chat history"
           >
@@ -331,7 +348,7 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
           {onToggleFullScreen && (
             <button
               onClick={onToggleFullScreen}
-              className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-white transition-colors hidden sm:inline-flex"
+              className="p-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors hidden sm:inline-flex cursor-pointer"
               title={isFullScreenMode ? 'Collapse to popup' : 'Expand full screen'}
             >
               {isFullScreenMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -339,16 +356,73 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
           )}
 
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+            onClick={() => {
+              stopTextToSpeech();
+              onClose();
+            }}
+            className="p-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
             title="Close Assistant"
             aria-label="Close assistant"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
       </div>
 
+      {/* Mode Switcher: Text Chat vs Talk to GovGuide (Voice Assistant) */}
+      <div className="bg-slate-950 px-3 py-2 border-b border-slate-800 grid grid-cols-2 gap-2 flex-shrink-0">
+        <button
+          type="button"
+          id="drawer-mode-text-btn"
+          onClick={() => {
+            stopTextToSpeech();
+            setAssistantMode('text');
+          }}
+          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            assistantMode === 'text'
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Text Chat</span>
+        </button>
+
+        <button
+          type="button"
+          id="drawer-mode-voice-btn"
+          onClick={() => {
+            stopTextToSpeech();
+            setAssistantMode('voice');
+          }}
+          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            assistantMode === 'voice'
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-800/80 text-emerald-300 hover:bg-slate-800 hover:text-white border border-emerald-700/40'
+          }`}
+        >
+          <Headphones className="w-3.5 h-3.5" />
+          <span>Talk to GovGuide (Voice)</span>
+        </button>
+      </div>
+
+      {assistantMode === 'voice' ? (
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <VoiceAssistantMode
+            messages={messages}
+            onSendQuery={handleSendMessage}
+            isLoading={isLoading}
+            language={language}
+            onChangeLanguage={onChangeLanguage}
+            userProfile={userProfile}
+            onSelectScheme={onSelectScheme}
+            onSwitchToText={() => setAssistantMode('text')}
+            onNavigateTab={onNavigateTab}
+            compact={true}
+          />
+        </div>
+      ) : (
+        <>
       {/* Category Shortcuts Strip with Icons */}
       <div className="bg-slate-50 border-b border-slate-200 px-3 py-2 overflow-x-auto scrollbar-none flex items-center gap-1.5 flex-shrink-0">
         <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap mr-1 flex items-center gap-1">
@@ -730,25 +804,27 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({
                 : 'Ask about any scheme, eligibility, benefits, or documents...'
             }
             disabled={isLoading}
-            className="flex-1 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors"
+            className="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors"
           />
 
           {/* Send Button */}
           <button
             type="submit"
             disabled={!inputQuery.trim() || isLoading}
-            className="p-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors"
+            className="p-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors shrink-0"
             aria-label="Send message"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2 px-1">
-          <span>Official MyScheme Grounded AI • Nodal verified data</span>
+        <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-400 mt-2 px-1">
+          <span>MyScheme-Referenced AI • Reference Data</span>
           <span>Press Enter to send</span>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

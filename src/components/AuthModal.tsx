@@ -42,8 +42,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 p-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto animate-fadeIn">
+      <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 relative max-h-[92dvh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
@@ -90,7 +90,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="citizen@govguide.in"
+                placeholder="user@example.com"
                 className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 font-medium outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -135,7 +135,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     : 'bg-slate-50 text-slate-700 border-slate-200'
                 }`}
               >
-                Admin Officer
+                Project Admin
               </button>
             </div>
           </div>

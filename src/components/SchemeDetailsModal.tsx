@@ -151,20 +151,20 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto animate-fadeIn">
       <div 
-        className="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[90vh] flex flex-col"
+        className="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-2 sm:my-8 max-h-[94dvh] flex flex-col"
         role="dialog"
         aria-modal="true"
       >
         {/* Modal Header */}
-        <div className="p-6 pb-4 bg-slate-900 text-white border-b border-slate-800">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-2 mb-2">
+        <div className="p-4 sm:p-6 pb-4 bg-slate-900 text-white border-b border-slate-800 shrink-0">
+          <div className="flex items-start justify-between gap-3 sm:gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2">
                 {scheme.category_id && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                    <CategoryIcon categoryId={scheme.category_id} className="w-3.5 h-3.5 text-indigo-300" />
+                    <CategoryIcon categoryId={scheme.category_id} className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
                     <span>
                       {CATEGORIES.find(c => c.category_id === scheme.category_id)?.category_name[language] ||
                        CATEGORIES.find(c => c.category_id === scheme.category_id)?.category_name.en ||
@@ -182,27 +182,27 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
                 <span className="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-700">
                   Mode: {scheme.application_mode}
                 </span>
-                <span className="inline-flex items-center gap-1 text-xs text-emerald-300 bg-emerald-950/70 px-2.5 py-0.5 rounded-full border border-emerald-700/60" title={`Direct Official Portal: ${officialApplyUrl}`}>
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Portal: {applyDomain}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-emerald-300 bg-emerald-950/70 px-2.5 py-0.5 rounded-full border border-emerald-700/60 max-w-full truncate" title={`Direct Government Portal: ${officialApplyUrl}`}>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">Portal: {applyDomain}</span>
                 </span>
                 {hasDirectOfficialSource && (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-indigo-300 bg-indigo-950/60 px-2.5 py-0.5 rounded-full border border-indigo-700/50" title="Prioritized official source URL">
-                    Official Source Verified
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-indigo-300 bg-indigo-950/60 px-2.5 py-0.5 rounded-full border border-indigo-700/50" title="Prioritized official government source URL">
+                    Direct Gov Source
                   </span>
                 )}
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-white break-words">
                 {localizedTitle}
               </h2>
-              <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>{scheme.ministry} ({scheme.department})</span>
+              <p className="text-xs text-slate-400 mt-1 flex items-start sm:items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5 sm:mt-0" />
+                <span className="break-words">{scheme.ministry} ({scheme.department})</span>
               </p>
             </div>
 
             {/* Top Action Buttons (Audio Web Speech API & Close) */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
               <button
                 id="modal-audio-speak-btn"
                 onClick={handleAudioPlayback}
@@ -240,14 +240,14 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-6 space-y-6 overflow-y-auto flex-1 text-slate-800 text-sm">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1 text-slate-800 text-sm">
           {/* Urgent Deadline Warning Banner if expiring within 30 days */}
           {daysRemaining !== null && isExpiringSoon && (
-            <div className="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl shadow-xs">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <Clock className="w-5 h-5 text-rose-600 shrink-0" />
-                  <div>
+            <div className="bg-rose-50 border-l-4 border-rose-500 p-3.5 sm:p-4 rounded-r-xl shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                  <Clock className="w-5 h-5 text-rose-600 shrink-0 mt-0.5 sm:mt-0" />
+                  <div className="min-w-0">
                     <h4 className="text-xs font-bold text-rose-950 uppercase tracking-wide">
                       Application Deadline Expiring Soon!
                     </h4>
@@ -260,7 +260,7 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
                   href={officialApplyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-sm flex items-center gap-1"
+                  className="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm flex items-center justify-center gap-1 w-full sm:w-auto"
                 >
                   <span>Apply Now</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -342,10 +342,10 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
 
           {/* Key Benefits - Highlight Points */}
           <div>
-            <div className="flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wide text-emerald-800 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                {t.benefits} (Key Highlight Points)
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{t.benefits} (Key Highlight Points)</span>
               </h3>
               {scheme.financial_benefit_amount ? (
                 <span className="text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-2xs">
@@ -529,15 +529,15 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
                   {scheme.sources
                     .filter(s => !isGenericOrThirdPartyUrl(s.source_url) && isValidOfficialGovUrl(s.source_url))
                     .map((src, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded border border-slate-200">
-                        <span className="text-slate-700 font-medium truncate max-w-[280px]">
+                      <div key={idx} className="flex items-center justify-between gap-2 text-xs bg-white px-2.5 py-1.5 rounded border border-slate-200">
+                        <span className="text-slate-700 font-medium truncate min-w-0 flex-1">
                           {src.source_type} ({src.verified_by})
                         </span>
                         <a
                           href={src.source_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 text-[11px]"
+                          className="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 text-[11px] shrink-0"
                         >
                           <span>Open</span>
                           <ExternalLink className="w-3 h-3" />
@@ -548,19 +548,19 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
               </div>
             )}
 
-            {/* Anti-fraud & Official Guarantee Banner */}
-            <p className="text-[11px] text-slate-500 bg-white/70 p-2.5 rounded-lg border border-slate-200/80 leading-relaxed flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            {/* Direct Government Portal Priority Notice */}
+            <p className="text-[11px] text-slate-500 bg-white/70 p-2.5 rounded-lg border border-slate-200/80 leading-relaxed flex items-start sm:items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
               <span>
-                <strong>Official Portal Guarantee:</strong> All application and source links prioritize direct nodal government websites (<span className="text-slate-700 font-semibold">{applyDomain}</span>) over third-party intermediaries or generic discovery links.
+                <strong>Direct Portal Priority:</strong> Application and source links prioritize direct government portal URLs (<span className="text-slate-700 font-semibold break-all">{applyDomain}</span>) over third-party intermediaries or generic aggregator links. Final eligibility and benefit approval are determined by the concerned government authorities.
               </span>
             </p>
           </div>
         </div>
 
         {/* Modal Sticky Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             {onToggleCompare && (
               <button
                 onClick={() => onToggleCompare(scheme)}
@@ -605,7 +605,7 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
                 title="Report inaccuracy"
               >
                 <Flag className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Report Error</span>
+                <span>Report Error</span>
               </button>
             )}
           </div>
@@ -616,12 +616,12 @@ export const SchemeDetailsModal: React.FC<SchemeDetailsModalProps> = ({
             href={officialApplyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer text-center"
             title={`Direct official government application portal: ${officialApplyUrl}`}
           >
-            <ShieldCheck className="w-4 h-4 text-emerald-200" />
-            <span>{t.apply_official} ({applyDomain})</span>
-            <ExternalLink className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4 text-emerald-200 shrink-0" />
+            <span className="truncate">{t.apply_official} ({applyDomain})</span>
+            <ExternalLink className="w-4 h-4 shrink-0" />
           </a>
         </div>
       </div>

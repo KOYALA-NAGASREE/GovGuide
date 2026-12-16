@@ -94,9 +94,9 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
       className="bg-white rounded-xl border border-slate-200/80 hover:border-indigo-300 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group"
     >
       {/* Card Header & Badges */}
-      <div className="p-5 pb-3">
-        <div className="flex items-start justify-between gap-3 mb-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <div className="p-4 sm:p-5 pb-3 min-w-0">
+        <div className="flex items-start justify-between gap-2.5 sm:gap-3 mb-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {/* Category Badge with Icon */}
             {scheme.category_id && (
               <span className={getCategoryBadgeClasses(scheme.category_id)}>
@@ -130,10 +130,10 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
               {scheme.application_mode}
             </span>
 
-            {/* Verification Status */}
+            {/* Reference Data Status */}
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
               <ShieldCheck className="w-3 h-3 text-emerald-600" />
-              Verified
+              Indexed
             </span>
 
             {/* Deadline Urgency Badge if within 30 days */}

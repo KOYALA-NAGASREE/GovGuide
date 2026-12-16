@@ -16,7 +16,8 @@ import {
   Coins,
   MapPin,
   Landmark,
-  Clock
+  Clock,
+  Headphones
 } from 'lucide-react';
 import { Scheme, Language } from '../types';
 import { CATEGORIES } from '../data/categories';
@@ -35,6 +36,7 @@ interface SchemeCatalogProps {
   onToggleCompare: (scheme: Scheme) => void;
   onOpenEligibility: () => void;
   onOpenDeadlines?: () => void;
+  onOpenVoiceAssistant?: () => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   selectedCategory: string;
@@ -52,6 +54,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
   onToggleCompare,
   onOpenEligibility,
   onOpenDeadlines,
+  onOpenVoiceAssistant,
   searchQuery,
   setSearchQuery,
   selectedCategory,
@@ -173,82 +176,92 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8 overflow-x-clip">
       {/* Hero Banner with Quick Actions */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-6 sm:p-10 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-5 sm:p-10 text-white shadow-xl">
         <div className="relative z-10 max-w-3xl">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-            {language === 'te'
-              ? 'మీకు మరియు మీ కుటుంబానికి సరిపోయే ప్రభుత్వ సంక్షేమ పథకాలను కనుగొనండి'
-              : language === 'hi'
-              ? 'अपने और अपने परिवार के लिए सही सरकारी कल्याणकारी योजना खोजें'
-              : `${t.app_title} - ${t.tagline}`}
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            GovGuide
           </h1>
 
-          <p className="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
-            {t.tagline}. {language === 'te' 
-              ? 'పారదర్శక అర్హత ప్రమాణాలు, ప్రత్యక్ష ప్రయోజనాలు మరియు అధికారిక నోడల్ పోర్టల్స్‌తో కూడిన అధికారిక సంక్షేమ పథకాలను అన్వేషించండి.'
-              : language === 'hi'
-              ? 'पारदर्शी पात्रता मानदंड, प्रत्यक्ष लाभ और आधिकारिक नोडल पोर्टलों के साथ आधिकारिक कल्याणकारी योजनाओं की खोज करें।'
-              : 'Discover official welfare schemes with transparent eligibility criteria, direct benefits, and official nodal portals.'}
+          <p className="text-slate-200 text-sm sm:text-base mt-3 leading-relaxed">
+            {t.tagline}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 mt-6">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mt-6">
             <button
               onClick={onOpenEligibility}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-md transition-all flex items-center gap-2"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-4 h-4 shrink-0" />
               <span>{t.find_for_me}</span>
             </button>
-            <span className="text-xs text-slate-400">
+
+            {onOpenVoiceAssistant && (
+              <button
+                id="hero-talk-to-govguide-btn"
+                onClick={onOpenVoiceAssistant}
+                className="bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-400/40 text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Headphones className="w-4 h-4 shrink-0" />
+                <span>Talk to GovGuide (Voice)</span>
+              </button>
+            )}
+
+            <span className="text-xs text-slate-400 sm:ml-1">
               No account required. Instant rule-based eligibility evaluation.
             </span>
           </div>
         </div>
 
         {/* Decorative Grid Background Accent */}
-        <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-x-12 translate-y-12">
-          <Building2 className="w-96 h-96 text-white" />
+        <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-x-12 translate-y-12 hidden sm:block">
+          <Building2 className="w-80 h-80 lg:w-96 lg:h-96 text-white" />
         </div>
       </div>
 
-      {/* Official Database Statistics Banner */}
+      {/* Reference Database Statistics Banner */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 text-xs">
           <div className="flex items-center gap-2 font-bold text-slate-900">
-            <ShieldCheck className="w-5 h-5 text-emerald-600" />
-            <span className="text-sm">MyScheme Official Database</span>
+            <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+            <span className="text-sm">MyScheme Reference Database</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-slate-600 font-medium">
-            <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-              <span className="text-slate-500">Total Schemes:</span>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 text-slate-600 font-medium">
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+              <span className="text-slate-500 truncate">Total:</span>
               <strong className="text-slate-900 font-bold">{schemes.length.toLocaleString()}</strong>
             </div>
-            <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 text-amber-900">
-              <Landmark className="w-3.5 h-3.5 text-amber-700" />
-              <span>Central:</span>
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200 text-amber-900">
+              <span className="flex items-center gap-1 truncate">
+                <Landmark className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span>Central:</span>
+              </span>
               <strong className="font-bold">{centralCount.toLocaleString()}</strong>
             </div>
-            <div className="flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 text-emerald-900">
-              <MapPin className="w-3.5 h-3.5 text-emerald-700" />
-              <span>State & UTs:</span>
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200 text-emerald-900">
+              <span className="flex items-center gap-1 truncate">
+                <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>State &amp; UTs:</span>
+              </span>
               <strong className="font-bold">{stateCount.toLocaleString()}</strong>
             </div>
-            <div className="flex items-center gap-1.5 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200 text-indigo-900">
-              <Coins className="w-3.5 h-3.5 text-indigo-700" />
-              <span>DBT Direct Transfer:</span>
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-200 text-indigo-900">
+              <span className="flex items-center gap-1 truncate">
+                <Coins className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                <span>DBT:</span>
+              </span>
               <strong className="font-bold">{dbtCount.toLocaleString()}</strong>
             </div>
 
             {onOpenDeadlines && (
               <button
                 onClick={onOpenDeadlines}
-                className="flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer"
+                className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-3 py-2 rounded-lg font-bold transition-colors cursor-pointer"
                 title="View active application deadlines"
               >
-                <Clock className="w-3.5 h-3.5 text-rose-600" />
+                <Clock className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                 <span>Upcoming Deadlines</span>
                 <span className="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">
                   Cutoffs
@@ -260,10 +273,10 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
       </div>
 
       {/* Interactive Search & Voice Bar */}
-      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div className="flex flex-col md:flex-row items-center gap-3">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Text Input with Icon */}
-          <div className="relative flex-1 w-full">
+          <div className="relative flex-1 w-full min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <input
               type="text"
@@ -277,7 +290,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
           {/* Voice Search Button */}
           <button
             onClick={handleVoiceSearch}
-            className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+            className={`w-full md:w-auto flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0 ${
               isListening
                 ? 'bg-rose-600 text-white animate-pulse'
                 : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200'
@@ -290,8 +303,8 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
         </div>
 
         {/* Faceted Filter Controls Bar */}
-        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <span className="font-semibold text-slate-600 flex items-center gap-1">
               <Filter className="w-3.5 h-3.5 text-indigo-600" />
               Filter by:
@@ -301,7 +314,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
             <select
               value={selectedGovLevel}
               onChange={(e) => setSelectedGovLevel(e.target.value as 'All' | 'Central' | 'State')}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 font-medium outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 sm:py-1.5 text-slate-700 font-medium outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="All">All Levels ({schemes.length})</option>
               <option value="Central">Central Government ({centralCount})</option>
@@ -312,7 +325,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
             <select
               value={selectedState}
               onChange={(e) => setSelectedState(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 font-medium outline-none focus:ring-1 focus:ring-indigo-500 max-w-[200px]"
+              className="w-full sm:w-auto sm:max-w-[200px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 sm:py-1.5 text-slate-700 font-medium outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="All">All States & UTs (All India)</option>
               <option value="Central">Central / All India ({centralCount})</option>
@@ -327,7 +340,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
             <select
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 font-medium outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 sm:py-1.5 text-slate-700 font-medium outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="All">All Application Modes</option>
               <option value="Online">Online Portal</option>
@@ -336,7 +349,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
             </select>
 
             {/* DBT Filter Toggle Checkbox */}
-            <label className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-lg px-2.5 py-1.5 text-slate-700 font-medium cursor-pointer transition-colors select-none">
+            <label className="w-full sm:w-auto flex items-center gap-1.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-lg px-2.5 py-2 sm:py-1.5 text-slate-700 font-medium cursor-pointer transition-colors select-none">
               <input 
                 type="checkbox" 
                 checked={dbtOnly} 
@@ -350,7 +363,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
           {(searchQuery || selectedCategory !== 'all' || selectedGovLevel !== 'All' || selectedState !== 'All' || selectedMode !== 'All' || dbtOnly) && (
             <button
               onClick={handleClearFilters}
-              className="text-xs text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors"
+              className="text-xs text-rose-600 hover:text-rose-700 font-medium flex items-center justify-center gap-1 bg-rose-50 px-2.5 py-2 sm:py-1.5 rounded-lg transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{t.clear_filters}</span>
@@ -360,7 +373,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
       </div>
 
       {/* Horizontal Category Pill Carousel */}
-      <div>
+      <div className="w-full min-w-0">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
             Browse by Welfare Sector
@@ -452,8 +465,8 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
         {isLoading && (
           <div className="py-16 text-center">
             <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-            <p className="text-sm font-semibold text-slate-700">Loading 4,670 official welfare schemes...</p>
-            <p className="text-xs text-slate-500 mt-1">Indexing Central and State datasets</p>
+            <p className="text-sm font-semibold text-slate-700">Loading 4,670 government welfare schemes...</p>
+            <p className="text-xs text-slate-500 mt-1">Indexing Central and State reference datasets</p>
           </div>
         )}
 
@@ -495,17 +508,17 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
 
         {/* Pagination Navigation Controls */}
         {!isLoading && totalPages > 1 && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-xs text-slate-600 font-medium">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="text-xs text-slate-600 font-medium text-center sm:text-left">
               Showing <span className="font-bold text-slate-900">{startIndex + 1}</span> to <span className="font-bold text-slate-900">{endIndex}</span> of <span className="font-bold text-slate-900">{totalItems.toLocaleString()}</span> schemes
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
               {/* First Page */}
               <button
                 onClick={() => goToPage(1)}
                 disabled={validCurrentPage === 1}
-                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="First Page"
               >
                 <ChevronsLeft className="w-4 h-4" />
@@ -515,14 +528,14 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
               <button
                 onClick={() => goToPage(validCurrentPage - 1)}
                 disabled={validCurrentPage === 1}
-                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
 
               {/* Numbered Page Buttons */}
-              <div className="flex items-center gap-1 px-1">
+              <div className="flex items-center gap-1 px-0.5 sm:px-1">
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   let pageNumber: number;
                   if (totalPages <= 5) {
@@ -539,7 +552,9 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
                     <button
                       key={pageNumber}
                       onClick={() => goToPage(pageNumber)}
-                      className={`min-w-8 h-8 px-2 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`min-w-7 sm:min-w-8 h-7 sm:h-8 px-1.5 sm:px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        i >= 3 ? 'hidden sm:inline-flex items-center justify-center' : 'inline-flex items-center justify-center'
+                      } ${
                         validCurrentPage === pageNumber
                           ? 'bg-indigo-600 text-white shadow-xs'
                           : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -555,7 +570,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
               <button
                 onClick={() => goToPage(validCurrentPage + 1)}
                 disabled={validCurrentPage === totalPages}
-                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Next Page"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -565,7 +580,7 @@ export const SchemeCatalog: React.FC<SchemeCatalogProps> = ({
               <button
                 onClick={() => goToPage(totalPages)}
                 disabled={validCurrentPage === totalPages}
-                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 sm:p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 title="Last Page"
               >
                 <ChevronsRight className="w-4 h-4" />

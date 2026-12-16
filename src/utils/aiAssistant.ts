@@ -137,7 +137,7 @@ export async function processChatQuery({
         ? `మీ యాక్టివ్ ప్రొఫైల్ (వయస్సు: ${userProfile.age}, రాష్ట్రం: ${userProfile.state}, వర్గం: ${userProfile.social_category}, వార్షిక ఆదాయం: ₹${formattedIncome}) ఆధారంగా, మీరు అర్హత సాధించిన టాప్ పథకాలను విశ్లేషించాను.`
         : language === 'hi'
         ? `आपकी सक्रिय प्रोफ़ाइल (आयु: ${userProfile.age}, राज्य: ${userProfile.state}, श्रेणी: ${userProfile.social_category}, आय: ₹${formattedIncome}) के अनुसार, आपके लिए उपयुक्त कल्याणकारी योजनाओं का मूल्यांकन प्रस्तुत है:`
-        : `Based on your active profile (${userProfile.age} yrs, ${userProfile.state}, ${userProfile.occupation || 'Citizen'}, ₹${formattedIncome} income, ${userProfile.social_category}), I evaluated ${schemes.length} schemes against official eligibility rules. Here are the top compatible programs for you:`
+        : `Based on your active profile (${userProfile.age} yrs, ${userProfile.state}, ${userProfile.occupation || 'Citizen'}, ₹${formattedIncome} income, ${userProfile.social_category}), I evaluated ${schemes.length} schemes against structured eligibility rules. Here are the top compatible programs for you:`
     );
 
     return {
@@ -184,10 +184,10 @@ export async function processChatQuery({
 
     const catText = geminiText || (
       language === 'te'
-        ? `"${catName}" విభాగంలో ${schemes.filter(s => s.category_id === matchedCategory.category_id).length} అధికారిక పథకాలు అందుబాటులో ఉన్నాయి. ముఖ్యమైన పథకాలు క్రింద చూడవచ్చు:`
+        ? `"${catName}" విభాగంలో ${schemes.filter(s => s.category_id === matchedCategory.category_id).length} ప్రభుత్వ పథకాలు అందుబాటులో ఉన్నాయి. ముఖ్యమైన పథకాలు క్రింద చూడవచ్చు:`
         : language === 'hi'
         ? `"${catName}" श्रेणी में कुल ${schemes.filter(s => s.category_id === matchedCategory.category_id).length} योजनाएं उपलब्ध हैं। यहां मुख्य योजनाएं दी गई हैं:`
-        : `Found ${schemes.filter(s => s.category_id === matchedCategory.category_id).length} official government schemes under "${catName}". Here are the most prominent programs:`
+        : `Found ${schemes.filter(s => s.category_id === matchedCategory.category_id).length} government welfare schemes under "${catName}". Here are the most prominent programs:`
     );
 
     return {
@@ -208,10 +208,10 @@ export async function processChatQuery({
   const defaultText = geminiText || (
     searchResults.length > 0
       ? (language === 'te'
-          ? `మీ శోధనకు సంబంధించిన అధికారిక పథకాలు లభించాయి:`
+          ? `మీ శోధనకు సంబంధించిన ప్రభుత్వ పథకాలు లభించాయి:`
           : language === 'hi'
           ? `आपके अनुरोध से संबंधित मुख्य सरकारी योजनाएं:`
-          : `I found ${searchResults.length} relevant official government schemes matching your request:`)
+          : `I found ${searchResults.length} relevant government welfare schemes matching your request:`)
       : (language === 'te'
           ? `నేను మీకు ప్రభుత్వ సంక్షేమ పథకాలు, అర్హతల పరిశీలన మరియు దరఖాస్తు మార్గదర్శకత్వంలో సహాయపడగలను. దయచేసి క్రింది ఆప్షన్లను ఎంచుకోండి:`
           : language === 'hi'

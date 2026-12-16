@@ -88,7 +88,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       helpline: newHelpline,
       status: 'Active',
       last_verified_at: new Date().toISOString().split('T')[0],
-      verified_by: 'Authorized Admin Officer',
+      verified_by: 'Project Admin',
       created_at: new Date().toISOString().split('T')[0],
       updated_at: new Date().toISOString().split('T')[0],
       dbt_scheme: false,
@@ -133,8 +133,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           source_id: `src-${Date.now()}`,
           scheme_id: `custom-${Date.now()}`,
           source_url: newSourceUrl || 'https://india.gov.in',
-          source_type: 'Official Gazette',
-          verified_by: 'Admin Desk',
+          source_type: 'Ministry Portal',
+          verified_by: 'Project Review Desk',
           verification_status: 'Verified',
           verified_at: new Date().toISOString().split('T')[0]
         }
@@ -168,23 +168,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Header */}
-      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
+      <div className="bg-slate-900 text-white p-5 sm:p-8 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-1">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Nodal Administrative & Verification Workbench</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Scheme Reference &amp; Verification Workbench</span>
           </div>
-          <h1 className="text-2xl font-bold">GovGuide Scheme Management CMS</h1>
+          <h1 className="text-xl sm:text-2xl font-bold">GovGuide Scheme Management CMS</h1>
           <p className="text-slate-400 text-xs mt-1">
-            Publish official gazettes, verify eligibility rules, audit edits, and triage citizen discrepancy reports.
+            Manage scheme entries, review eligibility rules, audit edits, and triage user discrepancy reports.
           </p>
         </div>
 
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors"
+          className="w-full sm:w-auto justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>{showAddForm ? 'Cancel Form' : 'Add New Government Scheme'}</span>
@@ -330,10 +330,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Admin Tabs */}
-      <div className="flex border-b border-slate-200 gap-4 text-xs font-semibold">
+      <div className="flex border-b border-slate-200 gap-4 sm:gap-6 text-xs font-semibold overflow-x-auto scrollbar-none whitespace-nowrap">
         <button
           onClick={() => setActiveTab('schemes')}
-          className={`pb-3 px-1 border-b-2 transition-colors ${
+          className={`pb-3 px-1 border-b-2 transition-colors shrink-0 ${
             activeTab === 'schemes'
               ? 'border-indigo-600 text-indigo-600 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -343,13 +343,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('feedback')}
-          className={`pb-3 px-1 border-b-2 transition-colors flex items-center gap-1.5 ${
+          className={`pb-3 px-1 border-b-2 transition-colors flex items-center gap-1.5 shrink-0 ${
             activeTab === 'feedback'
               ? 'border-indigo-600 text-indigo-600 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <span>Citizen Discrepancy Reports</span>
+          <span>User Discrepancy Reports</span>
           {feedbacks.length > 0 && (
             <span className="bg-rose-100 text-rose-800 text-[10px] px-1.5 py-0.2 rounded-full font-bold">
               {feedbacks.length}
@@ -358,7 +358,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('audit')}
-          className={`pb-3 px-1 border-b-2 transition-colors ${
+          className={`pb-3 px-1 border-b-2 transition-colors shrink-0 ${
             activeTab === 'audit'
               ? 'border-indigo-600 text-indigo-600 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -430,17 +430,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           ) : (
             feedbacks.map((f) => (
               <div key={f.feedback_id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row justify-between gap-3 text-xs">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                       {f.feedback_type}
                     </span>
-                    <span className="font-semibold text-slate-900">{f.scheme_name}</span>
+                    <span className="font-semibold text-slate-900 break-words">{f.scheme_name}</span>
                   </div>
-                  <p className="text-slate-600 leading-relaxed">{f.description}</p>
+                  <p className="text-slate-600 leading-relaxed break-words">{f.description}</p>
                   <span className="text-[10px] text-slate-400 mt-1 block">Reported on {f.created_at}</span>
                 </div>
-                <div className="flex items-center gap-2 self-start sm:self-center">
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
                   <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded">
                     {f.status}
                   </span>
@@ -459,19 +459,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Tab Content: Audit Logs */}
       {activeTab === 'audit' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4 text-xs">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-3 sm:p-4 text-xs">
           <div className="space-y-3">
             {auditLogs.map((log) => (
-              <div key={log.verification_id} className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
+              <div key={log.verification_id} className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-slate-900">{log.scheme_name}</span>
-                    <span className="text-slate-500">changed field: <code>{log.field_changed}</code></span>
+                    <span className="text-slate-500">changed field: <code className="break-all">{log.field_changed}</code></span>
                   </div>
-                  <p className="text-slate-600 mt-1">Reason: {log.reason}</p>
+                  <p className="text-slate-600 mt-1 break-words">Reason: {log.reason}</p>
                   <span className="text-[10px] text-slate-400">By {log.changed_by} on {log.changed_at}</span>
                 </div>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-[10px]">
+                <span className="self-start text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-[10px] shrink-0">
                   Logged
                 </span>
               </div>

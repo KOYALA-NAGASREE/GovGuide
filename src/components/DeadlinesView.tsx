@@ -85,25 +85,25 @@ export const DeadlinesView: React.FC<DeadlinesViewProps> = ({
   }, [allDeadlines, activeFilter, selectedCategory]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6">
       {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-2 bg-rose-100 text-rose-700 rounded-xl">
+            <span className="p-2 bg-rose-100 text-rose-700 rounded-xl shrink-0">
               <Clock className="w-5 h-5" />
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               {t.deadlines || 'Scheme Deadlines & Cycles'}
             </h1>
           </div>
-          <p className="text-sm text-slate-600 max-w-2xl">
-            Track official government application submission windows, quarterly crop registration tranches, and scholarship cutoffs directly from verified departments.
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+            Track government scheme application submission windows, quarterly crop registration tranches, and scholarship cutoffs referenced from department portals.
           </p>
         </div>
 
         {/* Stats pill counter */}
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full md:w-auto">
           <div className="px-3 py-2 bg-rose-50 border border-rose-200 rounded-xl text-center">
             <span className="block text-xl font-extrabold text-rose-700 leading-tight">
               {expiringWithin30Days.length}
@@ -231,12 +231,12 @@ export const DeadlinesView: React.FC<DeadlinesViewProps> = ({
         </div>
 
         {/* Category selector */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Filter className="w-4 h-4 text-slate-400 shrink-0" />
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer"
+            className="w-full sm:w-auto text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 sm:py-1.5 text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer"
             aria-label="Filter deadlines by category"
           >
             <option value="all">All Categories</option>
@@ -294,7 +294,7 @@ export const DeadlinesView: React.FC<DeadlinesViewProps> = ({
                 <div>
                   {/* Urgency Ribbon Header */}
                   <div
-                    className={`px-4 py-2.5 flex items-center justify-between border-b ${
+                    className={`px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-1.5 border-b ${
                       isUrgent
                         ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-700'
                         : isExpiringSoon

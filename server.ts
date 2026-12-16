@@ -41,7 +41,7 @@ async function startServer() {
       // Build context from top matching schemes to ground Gemini
       let groundedContext = "";
       if (Array.isArray(contextSchemes) && contextSchemes.length > 0) {
-        groundedContext = "\n\nRELEVANT OFFICIAL SCHEMES FROM DATABASE:\n" + 
+        groundedContext = "\n\nRELEVANT GOVERNMENT SCHEMES FROM REFERENCE DATABASE:\n" + 
           contextSchemes.slice(0, 8).map((s: any, idx: number) => 
             `[Scheme ${idx + 1}] ID: ${s.scheme_id} | Name: ${s.scheme_name} | Level: ${s.government_level || s.level} | State: ${s.state} | Category: ${s.category_id}\n` +
             `Benefits: ${s.benefits}\n` +
@@ -63,17 +63,17 @@ async function startServer() {
 - Farmer: ${userProfile.is_farmer ? 'Yes' : 'No'} (Land: ${userProfile.land_ownership_acres || 0} acres)`;
       }
 
-      const systemInstruction = `You are "GovGuide AI Assistant", an empathetic, authoritative, and helpful government welfare scheme advisor for Indian citizens.
-You have direct access to India's official MyScheme dataset of 4,670+ welfare schemes across Central and State Governments.
+      const systemInstruction = `You are "GovGuide AI Assistant", an empathetic, clear, and helpful government welfare scheme information assistant for Indian citizens.
+You have access to a MyScheme reference dataset of 4,670+ welfare schemes across Central and State Governments.
 Language requested: ${language === 'hi' ? 'Hindi' : language === 'te' ? 'Telugu' : 'English'}.
 
 Core Guidelines:
-1. Provide accurate, clear, and actionable advice on government welfare schemes, eligibility criteria, benefits, documents required, and how to apply.
-2. If citizen asks about eligibility, compare their profile details with the requirements.
+1. Provide clear, accurate, and actionable information on government welfare schemes, eligibility criteria, benefits, documents required, and how to apply.
+2. If the citizen asks about eligibility, compare their profile details with the requirements clearly and note that final eligibility is determined by government authorities.
 3. Mention specific scheme names clearly. Whenever relevant, cite the schemes provided in the grounded context.
-4. Format your response cleanly with bullet points, bold key terms, and clear sections.
-5. If the user asks in Telugu or Hindi, respond naturally in that language (using script, e.g. Telugu script or Devanagari).
-6. Always remind users to verify details on the official nodal portal before applying.`;
+4. Format your response cleanly with short bullet points and clear sections.
+5. If the user asks in Telugu or Hindi, respond naturally in that language (using Telugu script or Devanagari).
+6. Always remind users that GovGuide is an independent information tool and they must verify final eligibility and apply on the official government portal.`;
 
       // Construct history messages
       const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];

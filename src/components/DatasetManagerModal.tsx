@@ -212,35 +212,35 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
   const dbtCount = schemes.filter(s => s.dbt_scheme).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto animate-fadeIn">
-      <div className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto animate-fadeIn">
+      <div className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-2 sm:my-8 max-h-[94dvh] flex flex-col">
         {/* Header */}
-        <div className="bg-slate-900 p-6 text-white flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center border border-indigo-500/30 text-indigo-400">
+        <div className="bg-slate-900 p-4 sm:p-6 text-white flex items-start sm:items-center justify-between gap-3 border-b border-slate-800 shrink-0">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center border border-indigo-500/30 text-indigo-400 shrink-0">
               <Database className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold">MyScheme India Database Manager</h2>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold">MyScheme India Database Manager</h2>
                 <span className="text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                   Croissant 1.0 / Kaggle v3
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                Official Government Welfare Schemes Database (4,670 Schemes Standard)
+                MyScheme Reference Welfare Schemes Database (4,670 Schemes)
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
+            className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1">
           {/* Active Database Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl text-center">
@@ -272,9 +272,9 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
               <span>Dataset Specification & Provenance</span>
             </div>
             <p className="text-slate-600 leading-relaxed">
-              This application is configured with the uploaded <strong>MyScheme India Welfare Schemes Dataset</strong> scraped from the official Government portal 
+              This application is configured with the reference <strong>MyScheme India Welfare Schemes Dataset</strong> sourced from the public government catalog 
               (<a href="https://www.myscheme.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-medium">myscheme.gov.in</a>).
-              Each scheme is indexed with all 27 standard columns: <code className="bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-indigo-800 text-[11px]">slug, scheme_name, short_title, level, state, ministry, department, beneficiary_type, benefit_type, categories, eligibility, exclusions, application_mode, documents_required, dbt_scheme, source_url, faqs</code>.
+              Each scheme is indexed with 27 columns: <code className="bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-indigo-800 text-[11px] break-all">slug, scheme_name, short_title, level, state, ministry, department, beneficiary_type, benefit_type, categories, eligibility, exclusions, application_mode, documents_required, dbt_scheme, source_url, faqs</code>.
             </p>
           </div>
 
@@ -329,7 +329,7 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
                 onResetDatabase();
                 setImportStatus({
                   type: 'success',
-                  message: 'Reset complete! Reloaded official MyScheme baseline database.'
+                  message: 'Reset complete! Reloaded MyScheme reference baseline database.'
                 });
               }}
               className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-colors"

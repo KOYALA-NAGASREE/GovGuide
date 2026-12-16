@@ -83,7 +83,7 @@ export interface TranslationDictionary {
 
 const BASE_EN: TranslationDictionary = {
   app_title: 'GovGuide',
-  app_subtitle: 'Official Government Welfare Portal',
+  app_subtitle: 'Government Welfare Scheme Information Portal',
   tagline: 'Discover Central and State welfare schemes, verify your exact eligibility, track deadlines, and access direct official portals.',
   find_for_me: 'Check My Eligibility',
   find_for_me_sub: 'Interactive rule-based matching questionnaire',
@@ -93,8 +93,8 @@ const BASE_EN: TranslationDictionary = {
   saved_schemes: 'Saved Schemes',
   deadlines: 'Deadlines & Cycles',
   admin_portal: 'Admin Portal',
-  disclaimer_banner: 'Official Authority Notice: GovGuide evaluates structured criteria transparently. Final eligibility and financial disbursal rest solely with the concerned government ministry.',
-  last_verified: 'Verified on',
+  disclaimer_banner: 'Information Notice: GovGuide is an independent student-developed information platform. Final eligibility and benefit approval rest solely with the concerned government authorities.',
+  last_verified: 'Checked on',
   ministry: 'Ministry / Dept',
   level: 'Govt Level',
   state: 'State',
@@ -104,7 +104,7 @@ const BASE_EN: TranslationDictionary = {
   documents_needed: 'Required Documents',
   application_mode: 'Application Mode',
   apply_official: 'Apply on Official Government Portal',
-  verify_source: 'Official Source & Guidelines',
+  verify_source: 'Government Source & Guidelines',
   audio_listen: 'Listen to Scheme (Audio)',
   audio_stop: 'Stop Audio',
   voice_search: 'Voice Search',
@@ -138,7 +138,7 @@ const BASE_EN: TranslationDictionary = {
 const BASE_HI: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गवगाइड (GovGuide)',
-  app_subtitle: 'सरकारी कल्याणकारी योजनाओं का आधिकारिक पोर्टल',
+  app_subtitle: 'सरकारी कल्याणकारी योजनाओं की जानकारी पोर्टल',
   tagline: 'केंद्र एवं राज्य सरकार की कल्याणकारी योजनाएं खोजें, पात्रता जांचें, अंतिम तिथियां देखें और सीधे आधिकारिक पोर्टल से जुड़ें।',
   find_for_me: 'मेरी पात्रता जांचें',
   find_for_me_sub: 'नियम आधारित त्वरित पात्रता मूल्यांकन फॉर्म',
@@ -148,8 +148,8 @@ const BASE_HI: TranslationDictionary = {
   saved_schemes: 'सहेजी गई योजनाएं',
   deadlines: 'अंतिम तिथियां व चक्र',
   admin_portal: 'प्रशासक पोर्टल',
-  disclaimer_banner: 'आधिकारिक सूचना: गवगाइड पारदर्शी नियमों के आधार पर संभावित पात्रता दर्शाता है। अंतिम स्वीकृति संबंधित सरकारी विभाग द्वारा ही दी जाती है।',
-  last_verified: 'सत्यापन तिथि',
+  disclaimer_banner: 'सूचना: गवगाइड एक स्वतंत्र छात्र-निर्मित सूचना मंच है। योजना की जानकारी केवल जागरूकता और मार्गदर्शन के लिए है। अंतिम स्वीकृति संबंधित सरकारी विभाग द्वारा ही दी जाती है।',
+  last_verified: 'जांच तिथि',
   ministry: 'मंत्रालय / विभाग',
   level: 'सरकारी स्तर',
   state: 'राज्य',
@@ -159,7 +159,7 @@ const BASE_HI: TranslationDictionary = {
   documents_needed: 'आवश्यक दस्तावेज',
   application_mode: 'आवेदन का माध्यम',
   apply_official: 'आधिकारिक सरकारी पोर्टल पर आवेदन करें',
-  verify_source: 'आधिकारिक स्रोत व दिशानिर्देश',
+  verify_source: 'सरकारी स्रोत व दिशानिर्देश',
   audio_listen: 'योजना विवरण सुनें (ऑडियो)',
   audio_stop: 'ऑडियो रोकें',
   voice_search: 'आवाज से खोजें',
@@ -193,7 +193,7 @@ const BASE_HI: TranslationDictionary = {
 const BASE_TE: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'గవ్‌గైడ్ (GovGuide)',
-  app_subtitle: 'ప్రభుత్వ సంక్షేమ పథకాల అధికారిక వేదిక',
+  app_subtitle: 'ప్రభుత్వ సంక్షేమ పథకాల సమాచార వేదిక',
   tagline: 'కేంద్ర, రాష్ట్ర సంక్షేమ పథకాలను కనుగొనండి, మీ అర్హతలను పరిశీలించండి, గడువులను తెలుసుకోండి మరియు నేరుగా అధికారిక పోర్టల్‌లో దరఖాస్తు చేసుకోండి.',
   find_for_me: 'నా అర్హతను పరిశీలించండి',
   find_for_me_sub: 'నిబంధనల ఆధారిత అర్హత ప్రశ్నల పట్టిక',
@@ -203,8 +203,8 @@ const BASE_TE: TranslationDictionary = {
   saved_schemes: 'సేవ్ చేసిన పథకాలు',
   deadlines: 'దరఖాస్తు గడువులు',
   admin_portal: 'అడ్మిన్ డాష్‌బోర్డ్',
-  disclaimer_banner: 'అధికారిక గమనిక: గవ్‌గైడ్ ప్రాథమిక అర్హతలను మాత్రమే విశ్లేషిస్తుంది. తుది నిర్ణయం మరియు లబ్ధి మంజూరు సంబంధిత ప్రభుత్వ శాఖ ఆధీనంలోనే ఉంటుంది.',
-  last_verified: 'ధృవీకరించిన తేదీ',
+  disclaimer_banner: 'సమాచార గమనిక: గవ్‌గైడ్ విద్యార్థులు రూపొందించిన స్వతంత్ర సమాచార వేదిక. తుది అర్హత మరియు మంజూరు సంబంధిత ప్రభుత్వ అధికారుల ఆధీనంలో ఉంటుంది.',
+  last_verified: 'పరిశీలించిన తేదీ',
   ministry: 'మంత్రిత్వ శాఖ / విభాగం',
   level: 'ప్రభుత్వ స్థాయి',
   state: 'రాష్ట్రం',
@@ -214,7 +214,7 @@ const BASE_TE: TranslationDictionary = {
   documents_needed: 'కావలసిన పత్రాలు',
   application_mode: 'దరఖాస్తు విధానం',
   apply_official: 'అధికారిక ప్రభుత్వ పోర్టల్‌లో దరఖాస్తు',
-  verify_source: 'అధికారిక గెజిట్ & మార్గదర్శకాలు',
+  verify_source: 'ప్రభుత్వ మూలం & మార్గదర్శకాలు',
   audio_listen: 'సమాచారం వినండి (ఆడియో)',
   audio_stop: 'వినడం ఆపండి',
   voice_search: 'వాయిస్ శోధన',
@@ -248,7 +248,7 @@ const BASE_TE: TranslationDictionary = {
 const BASE_TA: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'கவ்கைட் (GovGuide)',
-  app_subtitle: 'அரசு நலத்திட்டங்களின் அதிகாரப்பூர்வ தளம்',
+  app_subtitle: 'அரசு நலத்திட்டங்களின் தகவல் தளம்',
   tagline: 'மத்திய மற்றும் மாநில நலத்திட்டங்களைக் கண்டறியவும், தகுதியைச் சரிபார்க்கவும், அதிகாரப்பூர்வ போர்ட்டல்களில் விண்ணப்பிக்கவும்.',
   find_for_me: 'எனது தகுதியைச் சரிபார்க்கவும்',
   search_schemes: 'திட்டங்களைத் தேடுங்கள்',
@@ -272,7 +272,7 @@ const BASE_TA: TranslationDictionary = {
 const BASE_BN: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'গভগাইড (GovGuide)',
-  app_subtitle: 'সরকারি কল্যাণমূলক প্রকল্পের অফিসিয়াল পোর্টাল',
+  app_subtitle: 'সরকারি কল্যাণমূলক প্রকল্পের তথ্য পোর্টাল',
   tagline: 'কেন্দ্র ও রাজ্য সরকারের কল্যাণমূলক প্রকল্প খুঁজুন, যোগ্যতা যাচাই করুন এবং সরাসরি আবেদন করুন।',
   find_for_me: 'আমার যোগ্যতা যাচাই করুন',
   search_schemes: 'প্রকল্প খুঁজুন',
@@ -296,7 +296,7 @@ const BASE_BN: TranslationDictionary = {
 const BASE_MR: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गव्हगाईड (GovGuide)',
-  app_subtitle: 'शासकीय कल्याणकारी योजनांचे अधिकृत पोर्टल',
+  app_subtitle: 'शासकीय कल्याणकारी योजना माहिती पोर्टल',
   tagline: 'केंद्र आणि राज्य सरकारच्या योजना शोधा, पात्रता तपासा आणि थेट अधिकृत पोर्टलवर अर्ज करा.',
   find_for_me: 'माझी पात्रता तपासा',
   search_schemes: 'योजना शोधा',
@@ -320,7 +320,7 @@ const BASE_MR: TranslationDictionary = {
 const BASE_GU: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'ગવગાઈડ (GovGuide)',
-  app_subtitle: 'સરકારી કલ્યાણકારી યોજનાઓનું સત્તાવાર પોર્ટલ',
+  app_subtitle: 'સરકારી કલ્યાણકારી યોજનાઓનું માહિતી પોર્ટલ',
   tagline: 'કેન્દ્ર અને રાજ્ય સરકારની યોજનાઓ શોધો, યોગ્યતા ચકાસો અને સત્તાવાર પોર્ટલ પર અરજી કરો.',
   find_for_me: 'મારી યોગ્યતા ચકાસો',
   search_schemes: 'યોજનાઓ શોધો',
@@ -344,7 +344,7 @@ const BASE_GU: TranslationDictionary = {
 const BASE_KN: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'ಗವ್‌ಗೈಡ್ (GovGuide)',
-  app_subtitle: 'ಸರ್ಕಾರಿ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳ ಅಧಿಕೃತ ಪೋರ್ಟಲ್',
+  app_subtitle: 'ಸರ್ಕಾರಿ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳ ಮಾಹಿತಿ ಪೋರ್ಟಲ್',
   tagline: 'ಕೇಂದ್ರ ಮತ್ತು ರಾಜ್ಯ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ, ಅರ್ಹತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅಧಿಕೃತವಾಗಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ.',
   find_for_me: 'ನನ್ನ ಅರ್ಹತೆ ಪರಿಶೀಲಿಸಿ',
   search_schemes: 'ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
@@ -368,7 +368,7 @@ const BASE_KN: TranslationDictionary = {
 const BASE_ML: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'ഗവ്‌ഗൈഡ് (GovGuide)',
-  app_subtitle: 'സർക്കാർ ക്ഷേമ പദ്ധതികളുടെ ഔദ്യോഗിക പോർട്ടൽ',
+  app_subtitle: 'സർക്കാർ ക്ഷേമ പദ്ധതികളുടെ വിവര പോർട്ടൽ',
   tagline: 'കേന്ദ്ര, സംസ്ഥാന സർക്കാരുകളുടെ ക്ഷേമ പദ്ധതികൾ കണ്ടെത്തുക, അർഹത പരിശോധിക്കുക, ഔദ്യോഗികമായി അപേക്ഷിക്കുക.',
   find_for_me: 'അർഹത പരിശോധിക്കുക',
   search_schemes: 'പദ്ധതികൾ തിരയുക',
@@ -392,7 +392,7 @@ const BASE_ML: TranslationDictionary = {
 const BASE_PA: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'ਗਵਗਾਈਡ (GovGuide)',
-  app_subtitle: 'ਸਰਕਾਰੀ ਭਲਾਈ ਸਕੀਮਾਂ ਦਾ ਅਧਿਕਾਰਤ ਪੋਰਟਲ',
+  app_subtitle: 'ਸਰਕਾਰੀ ਭਲਾਈ ਸਕੀਮਾਂ ਦਾ ਜਾਣਕਾਰੀ ਪੋਰਟਲ',
   tagline: 'ਕੇਂਦਰ ਅਤੇ ਰਾਜ ਸਰਕਾਰ ਦੀਆਂ ਸਕੀਮਾਂ ਲੱਭੋ, ਯੋਗਤਾ ਜਾਂਚੋ ਅਤੇ ਅਧਿਕਾਰਤ ਪੋਰਟਲ ਤੇ ਅਰਜ਼ੀ ਦਿਓ।',
   find_for_me: 'ਮੇਰੀ ਯੋਗਤਾ ਜਾਂਚੋ',
   search_schemes: 'ਸਕੀਮਾਂ ਲੱਭੋ',
@@ -416,7 +416,7 @@ const BASE_PA: TranslationDictionary = {
 const BASE_OR: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'ଗଭଗାଇଡ (GovGuide)',
-  app_subtitle: 'ସରକାରୀ ଯୋଜନାର ଅଫିସିଆଲ ପୋର୍ଟାଲ',
+  app_subtitle: 'ସରକାରୀ ଯୋଜନା ସୂଚନା ପୋର୍ଟାଲ',
   tagline: 'କେନ୍ଦ୍ର ଓ ରାଜ୍ୟ ସରକାରଙ୍କ କଲ୍ୟାଣକାରୀ ଯୋଜନା ଖୋଜନ୍ତୁ, ଯୋଗ୍ୟତା ଯାଞ୍ଚ କରନ୍ତୁ ଏବଂ ଆବେଦନ କରନ୍ତୁ।',
   find_for_me: 'ମୋର ଯୋଗ୍ୟତା ଯାଞ୍ଚ କରନ୍ତୁ',
   search_schemes: 'ଯୋଜନା ଖୋଜନ୍ତୁ',
@@ -440,7 +440,7 @@ const BASE_OR: TranslationDictionary = {
 const BASE_UR: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'گو گائیڈ (GovGuide)',
-  app_subtitle: 'سرکاری فلاحی اسکیموں کا مستند پورٹل',
+  app_subtitle: 'سرکاری فلاحی اسکیموں کی معلومات کا پورٹل',
   tagline: 'مرکزی اور ریاستی اسکیمیں تلاش کریں، اہلیت چیک کریں اور براہ راست سرکاری پورٹل پر درخواست دیں۔',
   find_for_me: 'اپنی اہلیت چیک کریں',
   search_schemes: 'اسکیمیں تلاش کریں',
@@ -464,7 +464,7 @@ const BASE_UR: TranslationDictionary = {
 const BASE_AS: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'গভগাইড (GovGuide)',
-  app_subtitle: 'চৰকাৰী কল্যাণমূলক আঁচনিৰ অফিচিয়েল প\'ৰ্টেল',
+  app_subtitle: 'চৰকাৰী কল্যাণমূলক আঁচনিৰ তথ্য প\'ৰ্টেল',
   tagline: 'কেন্দ্ৰীয় আৰু ৰাজ্য চৰকাৰৰ আঁচনিসমূহ সন্ধান কৰক, যোগ্যতা পৰীক্ষা কৰক আৰু আবেদন কৰক।',
   find_for_me: 'মোৰ যোগ্যতা পৰীক্ষা কৰক',
   search_schemes: 'আঁচনি বিচাৰক',
@@ -488,7 +488,7 @@ const BASE_AS: TranslationDictionary = {
 const BASE_SA: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गवगाइड् (GovGuide)',
-  app_subtitle: 'शासकीय कल्याणकारी योजनानाम् आधिकारिकं पोर्टलम्',
+  app_subtitle: 'शासकीय कल्याणकारी योजनानां सूचना-पोर्टलम्',
   tagline: 'केन्द्र-राज्यसर्वकारयोः कल्याणकारी योजनाः अन्विष्यन्तु, योग्यतां परीक्षन्तु, साक्षात् आवेदनं कुर्वन्तु।',
   find_for_me: 'मम योग्यतां परीक्षन्तु',
   search_schemes: 'योजनान् अन्विष्यन्तु',
@@ -512,7 +512,7 @@ const BASE_SA: TranslationDictionary = {
 const BASE_NE: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गभगाइड (GovGuide)',
-  app_subtitle: 'सरकारी कल्याणकारी योजनाहरूको आधिकारिक पोर्टल',
+  app_subtitle: 'सरकारी कल्याणकारी योजनाहरूको जानकारी पोर्टल',
   tagline: 'केन्द्र र राज्य सरकारका योजनाहरू खोज्नुहोस्, योग्यता जाँच्नुहोस् र आवेदन गर्नुहोस्।',
   find_for_me: 'मेरो योग्यता जाँच्नुहोस्',
   search_schemes: 'योजनाहरू खोज्नुहोस्',
@@ -536,7 +536,7 @@ const BASE_NE: TranslationDictionary = {
 const BASE_KOK: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गवगाइड (GovGuide)',
-  app_subtitle: 'सरकारी कल्याणकारी येवजणांचें अधिकृत पोर्टल',
+  app_subtitle: 'सरकारी कल्याणकारी येवजणांचें म्हायती पोर्टल',
   tagline: 'केंद्र आनी राज्य सरकाराच्यो येवजण्यो सोदात, पात्रताय तपासात आनी अर्ज करात।',
   find_for_me: 'माझी पात्रताय तपासात',
   search_schemes: 'येवजण्यो सोदात',
@@ -560,7 +560,7 @@ const BASE_KOK: TranslationDictionary = {
 const BASE_MAI: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गवगाइड (GovGuide)',
-  app_subtitle: 'सरकारी कल्याणकारी योजनाक आधिकारिक पोर्टल',
+  app_subtitle: 'सरकारी कल्याणकारी योजनाक जानकारी पोर्टल',
   tagline: 'केन्द्र ओ राज्य सरकारक योजना खोजू, पात्रता जाँचू ओ आधिकारिक पोर्टल पर आवेदन करू।',
   find_for_me: 'हमर पात्रता जाँचू',
   search_schemes: 'योजना खोजू',
@@ -584,7 +584,7 @@ const BASE_MAI: TranslationDictionary = {
 const BASE_SAT: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'ᱜᱚᱵᱷᱜᱟᱭᱤᱰ (GovGuide)',
-  app_subtitle: 'ᱥᱚᱨᱠᱟᱨᱤ ᱠᱚᱞᱭᱟᱬ ᱡᱚᱡᱚᱱᱟ ᱨᱮᱱᱟᱜ ᱚᱯᱷᱤᱥᱤᱭᱟᱞ ᱯᱳᱨᱴᱟᱞ',
+  app_subtitle: 'ᱥᱚᱨᱠᱟᱨᱤ ᱠᱚᱞᱭᱟᱬ ᱡᱚᱡᱚᱱᱟ ᱥᱟᱹᱠᱷᱭᱟᱹᱛ ᱯᱳᱨᱴᱟᱞ',
   tagline: 'ᱛᱟᱞᱢᱟ ᱟᱨ ᱯᱚᱱᱚᱛ ᱥᱚᱨᱠᱟᱨᱟᱜ ᱡᱚᱡᱚᱱᱟ ᱠᱚ ᱯᱟᱸᱡᱟᱭ ᱢᱮ, ᱞᱟᱹᱠᱛᱤᱭᱟᱱ ᱜᱩᱬ ᱯᱚᱨᱠᱷᱟᱣ ᱢᱮ ᱟᱨ ᱟᱯᱞᱟᱭ ᱢᱮ᱾',
   find_for_me: 'ᱤᱧᱟᱜ ᱡᱚᱜᱽᱭᱚᱛᱟ ᱯᱚᱨᱠᱷᱟᱣ ᱢᱮ',
   search_schemes: 'ᱡᱚᱡᱚᱱᱟ ᱯᱟᱸᱡᱟᱭ ᱢᱮ',
@@ -608,7 +608,7 @@ const BASE_SAT: TranslationDictionary = {
 const BASE_KS: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'گو گائیڈ (GovGuide)',
-  app_subtitle: 'سرکٲرؠ فلاحی سکیٖمن ہُنٛد باضابطہ پورٹل',
+  app_subtitle: 'سرکٲرؠ فلاحی سکیٖمن ہُنٛد معلوماتی پورٹل',
   tagline: 'مرکزی تہٕ رِیاستی سکیٖمہٕ ژھارِو، اہلیت پَرکھِو تہٕ دَرخواست دِیو۔',
   find_for_me: 'اہلیت پَرکھِو',
   search_schemes: 'سکیٖمہٕ ژھارِو',
@@ -632,7 +632,7 @@ const BASE_KS: TranslationDictionary = {
 const BASE_SD: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'گو گائيڊ (GovGuide)',
-  app_subtitle: 'سرڪاري فلاحي رٿائن جو مستند پورٽل',
+  app_subtitle: 'سرڪاري فلاحي رٿائن جي معلومات جو پورٽل',
   tagline: 'مرڪزي ۽ رياستي رٿائون ڳوليو، قابليت چڪاسيو ۽ درخواست ڏيو.',
   find_for_me: 'منهنجي قابليت چڪاسيو',
   search_schemes: 'رٿائون ڳوليو',
@@ -656,7 +656,7 @@ const BASE_SD: TranslationDictionary = {
 const BASE_DOI: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गवगाइड (GovGuide)',
-  app_subtitle: 'सरकारी कल्याणकारी योजनाएं दा आधिकारिक पोर्टल',
+  app_subtitle: 'सरकारी कल्याणकारी योजनाएं दा जानकारी पोर्टल',
   tagline: 'केन्द्र ते रियासती सरकार दियां योजना लब्भो, पात्रता जांचो ते दरखास्त देओ।',
   find_for_me: 'मेरी पात्रता जांचो',
   search_schemes: 'योजना लब्भो',
@@ -680,7 +680,7 @@ const BASE_DOI: TranslationDictionary = {
 const BASE_MNI: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'গভগাইদ (GovGuide)',
-  app_subtitle: 'লৈঙাক্কী কাণ্ণরবা স্কিমশিংগী ওফিসিএল পোর্তাল',
+  app_subtitle: 'লৈঙাক্কী কাণ্ণরবা স্কিমশিংগী ইনফোর্মেসন পোর্তাল',
   tagline: 'কেন্দ্র অমসুং রাজ্য লৈঙাক্কী স্কিমশিং থিদোকউ, মতিক-ময়াই য়েংশিনবিউ অমসুং এপ্লাই তৌবিউ।',
   find_for_me: 'ঐহাক্কী মতিক-ময়াই য়েংশিনবিউ',
   search_schemes: 'স্কিমশিং থিদোকউ',
@@ -704,7 +704,7 @@ const BASE_MNI: TranslationDictionary = {
 const BASE_BRX: TranslationDictionary = {
   ...BASE_EN,
   app_title: 'गभगाइड (GovGuide)',
-  app_subtitle: 'सोरखारि मोजां हाबाफारिनि अफिसियेल पोर्टल',
+  app_subtitle: 'सोरखारि मोजां हाबाफारिनि खौरां पोर्टल',
   tagline: 'मिरु आरो राज्यो सोरखारनि हाबाफारिफोर नागिर, थाखो बिजिर आरो आरजि खालाम।',
   find_for_me: 'आंनि थाखो बिजिर',
   search_schemes: 'हाबाफारि नागिर',

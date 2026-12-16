@@ -23,9 +23,11 @@ import {
   SlidersHorizontal,
   Bot,
   History,
-  Search
+  Search,
+  MessageSquare,
+  Headphones
 } from 'lucide-react';
-import { Scheme, Language, UserProfile, Category } from '../types';
+import { Scheme, Language, UserProfile } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { CategoryIcon, getCategoryBadgeClasses } from './CategoryIcon';
 import { ChatMessage, processChatQuery } from '../utils/aiAssistant';
@@ -33,10 +35,12 @@ import { playTextToSpeech, stopTextToSpeech } from '../utils/speechSynthesis';
 import { evaluateSchemeEligibility } from '../utils/eligibilityEngine';
 import { UI_STRINGS } from '../utils/translations';
 import { getOfficialApplicationUrl } from '../utils/officialLinks';
+import { VoiceAssistantMode } from './VoiceAssistantMode';
 
 interface ChatbotFullViewProps {
   schemes: Scheme[];
   language: Language;
+  onChangeLanguage?: (lang: Language) => void;
   userProfile: UserProfile;
   setUserProfile: React.Dispatch<React.SetStateAction<UserProfile>>;
   onSelectScheme: (scheme: Scheme) => void;
@@ -45,11 +49,13 @@ interface ChatbotFullViewProps {
   comparedSchemes: Scheme[];
   onToggleCompare: (scheme: Scheme) => void;
   onNavigateTab: (tab: string) => void;
+  initialMode?: 'text' | 'voice';
 }
 
 export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
   schemes,
   language,
+  onChangeLanguage,
   userProfile,
   setUserProfile,
   onSelectScheme,
@@ -57,8 +63,14 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
   onToggleSave,
   comparedSchemes,
   onToggleCompare,
-  onNavigateTab
+  onNavigateTab,
+  initialMode = 'text'
 }) => {
+  const [assistantMode, setAssistantMode] = useState<'text' | 'voice'>(initialMode);
+
+  useEffect(() => {
+    setAssistantMode(initialMode);
+  }, [initialMode]);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome-full-1',
@@ -132,9 +144,9 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = async (textToSend?: string) => {
+  const handleSendMessage = async (textToSend?: string): Promise<ChatMessage | null> => {
     const query = (textToSend || inputQuery).trim();
-    if (!query || isLoading) return;
+    if (!query || isLoading) return null;
 
     saveRecentSearch(query);
 
@@ -171,17 +183,17 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
       };
 
       setMessages(prev => [...prev, assistantMessage]);
+      return assistantMessage;
     } catch (err) {
       console.error('Chat error:', err);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `error-${Date.now()}`,
-          sender: 'assistant',
-          text: 'I encountered an issue retrieving scheme criteria. Please try asking about a specific welfare category or scheme name.',
-          timestamp: 'Just now'
-        }
-      ]);
+      const fallbackMsg: ChatMessage = {
+        id: `error-${Date.now()}`,
+        sender: 'assistant',
+        text: 'I encountered an issue retrieving scheme criteria. Please try asking about a specific welfare category or scheme name.',
+        timestamp: 'Just now'
+      };
+      setMessages(prev => [...prev, fallbackMsg]);
+      return fallbackMsg;
     } finally {
       setIsLoading(false);
     }
@@ -238,28 +250,63 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
       {/* Top Banner Header */}
-      <div className="bg-slate-900 rounded-2xl p-6 text-white mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm border border-slate-800">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+      <div className="bg-slate-900 rounded-2xl p-4 sm:p-6 text-white mb-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm border border-slate-800">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">GovGuide Citizen AI Chatbot</h1>
+            <h1 className="text-lg sm:text-2xl font-bold tracking-tight">GovGuide Citizen AI Assistant</h1>
             <span className="text-xs bg-emerald-950 text-emerald-300 border border-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">
-              Online • 4,670+ Grounded Schemes
+              Online • 4,670+ Reference Schemes
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
-            Conversational assistant for discovering Indian welfare programs, performing rule-based eligibility evaluation, comparing benefits, and obtaining official nodal application portals.
+            Conversational assistant for discovering Indian welfare programs, performing rule-based eligibility evaluation, comparing benefits, and finding direct government application portals.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 flex-1 sm:flex-none">
+            <button
+              type="button"
+              id="fullview-mode-text-btn"
+              onClick={() => {
+                stopTextToSpeech();
+                setAssistantMode('text');
+              }}
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                assistantMode === 'text'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Text Chat</span>
+            </button>
+            <button
+              type="button"
+              id="fullview-mode-voice-btn"
+              onClick={() => {
+                stopTextToSpeech();
+                setAssistantMode('voice');
+              }}
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                assistantMode === 'voice'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-emerald-300 hover:text-white'
+              }`}
+            >
+              <Headphones className="w-3.5 h-3.5" />
+              <span>Talk to GovGuide (Voice)</span>
+            </button>
+          </div>
+
           <button
             onClick={() => setMessages([])}
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition-colors flex items-center gap-1.5"
+            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Chat</span>
@@ -267,10 +314,10 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
         </div>
       </div>
 
-      {/* Main Grid: Sidebar + Chat Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      {/* Main Grid: Sidebar + Chat Feed (Chat First on Mobile) */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 sm:gap-6">
         {/* Left Sidebar: Quick Sectors with Icons & Active Profile */}
-        <div className="lg:col-span-1 space-y-5">
+        <div className="order-2 lg:order-1 lg:col-span-1 space-y-5 min-w-0">
           {/* Categories with Icons Card */}
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
@@ -352,9 +399,23 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
         </div>
 
         {/* Right: Main Conversational Area */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-[750px] overflow-hidden">
+        <div className="order-1 lg:order-2 lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col h-[calc(100dvh-12rem)] min-h-[520px] lg:h-[740px] overflow-hidden min-w-0">
+          {assistantMode === 'voice' ? (
+            <VoiceAssistantMode
+              messages={messages}
+              onSendQuery={handleSendMessage}
+              isLoading={isLoading}
+              language={language}
+              onChangeLanguage={onChangeLanguage}
+              userProfile={userProfile}
+              onSelectScheme={onSelectScheme}
+              onSwitchToText={() => setAssistantMode('text')}
+              onNavigateTab={onNavigateTab}
+            />
+          ) : (
+            <>
           {/* Messages Feed */}
-          <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50/50">
+          <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-slate-50/50">
             {messages.map((message) => {
               const isAssistant = message.sender === 'assistant';
 
@@ -597,27 +658,30 @@ export const ChatbotFullView: React.FC<ChatbotFullViewProps> = ({
                     ? 'పథకాలు, అర్హతలు లేదా సబ్సిడీల గురించి అడగండి...'
                     : language === 'hi'
                     ? 'सरकारी योजनाएं, पात्रता, छात्रवृत्ति या लाभ के बारे में पूछें...'
-                    : 'Ask about any scheme, check eligibility, compare benefits, or find subsidies...'
+                    : 'Ask about any scheme, eligibility, benefits, or subsidies...'
                 }
                 disabled={isLoading}
-                className="flex-1 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors"
+                className="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors"
               />
 
               <button
                 type="submit"
                 disabled={!inputQuery.trim() || isLoading}
-                className="p-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors flex items-center gap-1.5 text-xs font-bold px-4"
+                className="p-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors flex items-center gap-1.5 text-xs font-bold px-3 sm:px-4 shrink-0"
+                aria-label="Send message"
               >
-                <span>Send</span>
+                <span className="hidden sm:inline">Send</span>
                 <Send className="w-4 h-4" />
               </button>
             </form>
 
-            <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2 px-1">
-              <span>Grounded in official MyScheme India catalog (4,670+ schemes)</span>
-              <span>Supported languages: English, Telugu, Hindi</span>
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400 mt-2 px-1">
+              <span>Referenced from MyScheme India catalog (4,670+ schemes)</span>
+              <span>Voice &amp; Text: English, Hindi, Telugu &amp; more</span>
             </div>
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>

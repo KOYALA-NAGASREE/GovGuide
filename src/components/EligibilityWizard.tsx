@@ -78,22 +78,22 @@ export const EligibilityWizard: React.FC<EligibilityWizardProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
       {/* Wizard Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-indigo-800/40 mb-8">
+      <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-slate-900 rounded-2xl p-5 sm:p-8 text-white shadow-lg border border-indigo-800/40 mb-6 sm:mb-8">
         <div className="flex items-center gap-2.5 text-emerald-400 font-semibold text-xs tracking-wider uppercase mb-2">
-          <Sparkles className="w-4 h-4" />
+          <Sparkles className="w-4 h-4 shrink-0" />
           <span>Rule-Based Eligibility Evaluation Engine</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
           Find Government Schemes You Qualify For
         </h1>
-        <p className="text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
-          Provide your basic demographic details below. Our deterministic logic evaluates thousands of official conditions without probabilistic AI guesses.
+        <p className="text-slate-300 text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
+          Provide your basic demographic details below. Our deterministic logic evaluates thousands of structured scheme eligibility conditions without probabilistic AI guesses.
         </p>
 
         {/* Multi-Step Stepper Tabs */}
-        <div className="grid grid-cols-4 gap-2 mt-6 pt-6 border-t border-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-slate-800">
           {[
             { step: 1, label: 'Demographics', desc: 'Age, State & Gender' },
             { step: 2, label: 'Economic', desc: 'Income & Land Details' },
@@ -103,7 +103,7 @@ export const EligibilityWizard: React.FC<EligibilityWizardProps> = ({
             <button
               key={s.step}
               onClick={() => setCurrentStep(s.step)}
-              className={`text-left p-2 rounded-lg transition-colors border ${
+              className={`text-left p-2.5 rounded-lg transition-colors border ${
                 currentStep === s.step
                   ? 'bg-indigo-600/30 border-indigo-500 text-white'
                   : currentStep > s.step
@@ -123,7 +123,7 @@ export const EligibilityWizard: React.FC<EligibilityWizardProps> = ({
       </div>
 
       {/* Main Questionnaire Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8">
         {/* Step 1: Demographics */}
         {currentStep === 1 && (
           <div className="space-y-6 animate-fadeIn">
@@ -484,13 +484,13 @@ export const EligibilityWizard: React.FC<EligibilityWizardProps> = ({
         )}
 
         {/* Wizard Controls Navigation Footer */}
-        <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
             {currentStep > 1 && (
               <button
                 type="button"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Previous Step</span>
@@ -507,12 +507,12 @@ export const EligibilityWizard: React.FC<EligibilityWizardProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {currentStep < totalSteps ? (
               <button
                 type="button"
                 onClick={() => setCurrentStep(currentStep + 1)}
-                className="px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                className="w-full sm:w-auto justify-center px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -521,7 +521,7 @@ export const EligibilityWizard: React.FC<EligibilityWizardProps> = ({
               <button
                 type="button"
                 onClick={handleRunEvaluation}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-2 transition-colors shadow-md animate-bounce"
+                className="w-full sm:w-auto justify-center px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-2 transition-colors shadow-md"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Run Eligibility Match Now</span>

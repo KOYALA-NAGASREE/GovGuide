@@ -39,8 +39,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 p-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto animate-fadeIn">
+      <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-6 relative max-h-[92dvh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
@@ -53,7 +53,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-slate-900">Report Submitted</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Thank you for helping keep GovGuide accurate. Our administrative audit team will review the official government order.
+              Thank you for helping keep GovGuide accurate. Our review team will check the updated government notification.
             </p>
           </div>
         ) : (

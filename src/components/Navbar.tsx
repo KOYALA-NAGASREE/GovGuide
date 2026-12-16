@@ -15,7 +15,8 @@ import {
   Database,
   Bot,
   Layers,
-  Clock
+  Clock,
+  Headphones
 } from 'lucide-react';
 import { Language, UserAccount } from '../types';
 import { UI_STRINGS, INDIAN_LANGUAGES } from '../utils/translations';
@@ -62,6 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems = [
     { id: 'home', label: t.search_schemes, icon: Search },
     { id: 'assistant', label: t.ai_assistant || 'AI Assistant', icon: Bot, badge: 'AI' },
+    { id: 'voice', label: 'Talk to GovGuide', icon: Headphones, badge: 'Voice' },
     { id: 'deadlines', label: t.deadlines || 'Deadlines', icon: Clock, badge: 'Urgent' },
     { id: 'eligibility', label: t.find_for_me, icon: Sparkles, badge: 'Smart' },
     { id: 'categories', label: t.browse_categories, icon: Layers },
@@ -71,17 +73,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header id="govguide-header" className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 text-slate-100 shadow-md">
-      {/* Top Accessibility & Official Notification Bar */}
-      <div className="bg-slate-950 text-xs px-4 py-1.5 flex flex-wrap items-center justify-between border-b border-slate-800/80 text-slate-300">
-        <div className="flex items-center space-x-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span className="font-medium text-emerald-400">GovGuide Portal</span>
-          <span className="text-slate-500 hidden sm:inline">|</span>
-          <span className="hidden sm:inline text-slate-400">{t.disclaimer_banner}</span>
+    <header id="govguide-header" className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 text-slate-100 shadow-md w-full">
+      {/* Top Accessibility & Information Notification Bar */}
+      <div className="bg-slate-950 text-xs px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 text-slate-300">
+        <div className="flex items-center space-x-2 min-w-0">
+          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <span className="font-medium text-emerald-400 truncate">GovGuide Information Portal</span>
+          <span className="text-slate-500 hidden lg:inline">|</span>
+          <span className="hidden lg:inline text-slate-400 truncate max-w-2xl">{t.disclaimer_banner}</span>
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
           {isPlayingAudio && (
             <button
               onClick={() => {
@@ -96,8 +98,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           {/* Top Bar Quick Language Select */}
-          <div className="flex items-center space-x-1.5 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
-            <Globe className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="flex items-center space-x-1.5 bg-slate-900 px-2 py-0.5 rounded border border-slate-700 max-w-[165px] sm:max-w-none">
+            <Globe className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value as Language)}
@@ -122,34 +124,34 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-2">
           {/* Brand Logo & Title */}
           <div 
             onClick={() => setActiveTab('home')}
-            className="flex items-center space-x-3 cursor-pointer group"
+            className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer group min-w-0 flex-1 xl:flex-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-900/30 group-hover:scale-105 transition-transform">
-              <Building2 className="w-6 h-6 text-white" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center shadow-md shadow-indigo-900/30 group-hover:scale-105 transition-transform shrink-0">
+              <Building2 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-xl font-bold tracking-tight text-white group-hover:text-emerald-400 transition-colors">
+            <div className="min-w-0">
+              <div className="flex items-center space-x-1.5 sm:space-x-2">
+                <span className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-emerald-400 transition-colors truncate">
                   {t.app_title}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-800">
+                <span className="hidden sm:inline-block text-[10px] uppercase tracking-wider bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-800 shrink-0">
                   Citizen Hub
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-normal truncate max-w-[200px] sm:max-w-none">
+              <p className="text-[11px] sm:text-xs text-slate-400 font-normal truncate max-w-[155px] sm:max-w-[260px] md:max-w-none">
                 {t.app_subtitle}
               </p>
             </div>
           </div>
 
           {/* Desktop Nav Items */}
-          <nav className="hidden xl:flex items-center space-x-1">
-            {navItems.map((item) => {
+          <nav className="hidden xl:flex items-center space-x-1 shrink-0">
+            {navItems.filter(item => item.id !== 'voice').map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -157,14 +159,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   id={`nav-${item.id}`}
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  className={`relative flex items-center space-x-1.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
+                  <span className="whitespace-nowrap">{item.label}</span>
                   {item.badge && (
                     <span className="ml-1 text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded font-semibold border border-emerald-500/30">
                       {item.badge}
@@ -181,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Header Section: Visible Language Selection Dropdown + Auth */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
             {/* Prominent Language Selection Dropdown in Main Navigation Header */}
             <div className="hidden sm:block">
               <LanguageSelector
@@ -234,7 +236,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
 
             {/* Mobile Language Button (direct in header bar for mobile users) */}
-            <div className="sm:hidden">
+            <div className="sm:hidden shrink-0">
               <LanguageSelector
                 currentLanguage={language}
                 onSelectLanguage={setLanguage}
@@ -285,9 +287,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                <div className="flex items-center space-x-2">
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                <div className="flex items-center space-x-2 min-w-0">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                  {item.badge && (
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded font-semibold border border-emerald-500/30 shrink-0">
+                      {item.badge}
+                    </span>
+                  )}
                 </div>
                 {item.count !== undefined && item.count > 0 && (
                   <span className="text-xs bg-slate-800 text-white px-2 py-0.5 rounded-full font-bold">

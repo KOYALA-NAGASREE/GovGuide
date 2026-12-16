@@ -52,14 +52,14 @@ export const SchemeComparisonModal: React.FC<SchemeComparisonModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white w-full max-w-6xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white w-full max-w-6xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-2 sm:my-8 max-h-[94dvh] flex flex-col">
         {/* Header */}
-        <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <Scale className="w-5 h-5 text-indigo-400" />
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold">{t.comparing_title}</h2>
+        <div className="p-4 sm:p-6 bg-slate-900 text-white flex items-start sm:items-center justify-between gap-3 border-b border-slate-800 shrink-0">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <Scale className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5 sm:mt-0" />
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-xl font-bold">{t.comparing_title}</h2>
               <p className="text-xs text-slate-400">
                 Factual matrix comparing benefits, eligibility, and procedural requirements without arbitrary ranking.
               </p>
@@ -67,22 +67,22 @@ export const SchemeComparisonModal: React.FC<SchemeComparisonModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Scrollable Matrix Table */}
-        <div className="p-6 overflow-x-auto overflow-y-auto flex-1 text-xs">
+        <div className="p-3 sm:p-6 overflow-x-auto overflow-y-auto flex-1 text-xs">
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b border-slate-200">
-                <th className="p-3 text-left font-bold text-slate-400 uppercase w-48 bg-slate-50">
+                <th className="p-2.5 sm:p-3 text-left font-bold text-slate-400 uppercase min-w-[125px] sm:w-48 bg-slate-50">
                   Feature / Parameter
                 </th>
                 {schemes.map((scheme) => (
-                  <th key={scheme.scheme_id} className="p-3 text-left font-bold text-slate-900 min-w-[240px] max-w-[300px]">
+                  <th key={scheme.scheme_id} className="p-2.5 sm:p-3 text-left font-bold text-slate-900 min-w-[205px] sm:min-w-[240px] max-w-[300px]">
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-sm font-bold text-indigo-900 block line-clamp-2">
                         {language !== 'en' ? scheme.translations?.[language]?.scheme_name || scheme.scheme_name : scheme.scheme_name}

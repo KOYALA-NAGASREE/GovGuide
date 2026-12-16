@@ -17,7 +17,7 @@ import { DeadlinesView } from './components/DeadlinesView';
 import { Scheme, Language, UserProfile, UserAccount, FeedbackReport, VerificationHistory } from './types';
 import { INITIAL_SCHEMES } from './data/schemes';
 import { CATEGORIES } from './data/categories';
-import { ShieldCheck, Bot, Sparkles } from 'lucide-react';
+import { ShieldCheck, Bot, Headphones } from 'lucide-react';
 
 export default function App() {
   // Application Data States (MyScheme India Dataset)
@@ -134,6 +134,7 @@ export default function App() {
   const [isDatasetModalOpen, setIsDatasetModalOpen] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [isChatbotFullScreen, setIsChatbotFullScreen] = useState(false);
+  const [assistantInitialMode, setAssistantInitialMode] = useState<'text' | 'voice'>('text');
 
   // Authenticated User State
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
@@ -166,7 +167,7 @@ export default function App() {
       field_changed: 'last_verified_at',
       old_value: '2026-07-01',
       new_value: '2026-08-15',
-      changed_by: 'GovGuide Central Verification Cell',
+      changed_by: 'GovGuide Review Team',
       reason: 'Periodic quarterly guideline synchronization',
       changed_at: '2026-08-15'
     }
@@ -228,8 +229,8 @@ export default function App() {
         field_changed: 'CREATE_SCHEME',
         old_value: 'None',
         new_value: 'Active',
-        changed_by: currentUser?.name || 'Authorized Admin',
-        reason: 'New scheme indexed and verified from Gazette',
+        changed_by: currentUser?.name || 'Project Admin',
+        reason: 'New scheme indexed from government notification',
         changed_at: new Date().toISOString().split('T')[0]
       },
       ...prev
@@ -264,7 +265,13 @@ export default function App() {
         setActiveTab={(tab) => {
           if (tab === 'compare') {
             setIsCompareModalOpen(true);
+          } else if (tab === 'voice') {
+            setAssistantInitialMode('voice');
+            setActiveTab('assistant');
           } else {
+            if (tab === 'assistant') {
+              setAssistantInitialMode('text');
+            }
             setActiveTab(tab);
           }
         }}
@@ -279,7 +286,7 @@ export default function App() {
       />
 
       {/* Main Content View Switcher */}
-      <main className="flex-1">
+      <main className="flex-1 w-full min-w-0">
         {activeTab === 'home' && (
           <SchemeCatalog
             schemes={schemes}
@@ -291,6 +298,10 @@ export default function App() {
             onToggleCompare={handleToggleCompare}
             onOpenEligibility={() => setActiveTab('eligibility')}
             onOpenDeadlines={() => setActiveTab('deadlines')}
+            onOpenVoiceAssistant={() => {
+              setAssistantInitialMode('voice');
+              setIsChatbotOpen(true);
+            }}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             selectedCategory={selectedCategory}
@@ -303,6 +314,7 @@ export default function App() {
           <ChatbotFullView
             schemes={schemes}
             language={language}
+            onChangeLanguage={setLanguage}
             userProfile={userProfile}
             setUserProfile={setUserProfile}
             onSelectScheme={handleSelectScheme}
@@ -311,6 +323,7 @@ export default function App() {
             comparedSchemes={comparedSchemes}
             onToggleCompare={handleToggleCompare}
             onNavigateTab={(tab) => setActiveTab(tab)}
+            initialMode={assistantInitialMode}
           />
         )}
 
@@ -436,27 +449,48 @@ export default function App() {
         />
       )}
 
-      {/* Floating GovGuide AI Assistant Launcher Button */}
+      {/* Floating GovGuide Voice & AI Assistant Launcher Buttons */}
       {activeTab !== 'assistant' && !isChatbotOpen && (
-        <button
-          id="floating-ai-assistant-btn"
-          onClick={() => setIsChatbotOpen(true)}
-          className="fixed bottom-6 right-6 z-40 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-3.5 sm:px-5 sm:py-3.5 shadow-xl hover:shadow-2xl flex items-center gap-2.5 transition-all transform hover:scale-105 group border-2 border-white/20 cursor-pointer"
-          title="Ask GovGuide AI Assistant"
-          aria-label="Open AI Welfare Assistant"
-        >
-          <div className="relative">
-            <Bot className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-indigo-900 animate-ping"></span>
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-indigo-900"></span>
-          </div>
-          <span className="hidden sm:inline font-bold text-xs tracking-wide">
-            Ask GovGuide AI
-          </span>
-          <span className="text-[10px] bg-indigo-800 text-indigo-200 px-1.5 py-0.5 rounded-full font-semibold hidden md:inline">
-            4.6K+ Schemes
-          </span>
-        </button>
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2.5">
+          <button
+            id="floating-voice-assistant-btn"
+            onClick={() => {
+              setAssistantInitialMode('voice');
+              setIsChatbotOpen(true);
+            }}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full p-3.5 sm:px-4 sm:py-3.5 shadow-xl hover:shadow-2xl flex items-center gap-2 transition-all transform hover:scale-105 border-2 border-white/20 cursor-pointer"
+            title="Talk to GovGuide Voice Assistant"
+            aria-label="Open Voice Assistant"
+          >
+            <Headphones className="w-5 h-5" />
+            <span className="hidden sm:inline font-bold text-xs tracking-wide">
+              Talk to GovGuide
+            </span>
+          </button>
+
+          <button
+            id="floating-ai-assistant-btn"
+            onClick={() => {
+              setAssistantInitialMode('text');
+              setIsChatbotOpen(true);
+            }}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-3.5 sm:px-5 sm:py-3.5 shadow-xl hover:shadow-2xl flex items-center gap-2.5 transition-all transform hover:scale-105 group border-2 border-white/20 cursor-pointer"
+            title="Ask GovGuide AI Assistant"
+            aria-label="Open AI Welfare Assistant"
+          >
+            <div className="relative">
+              <Bot className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-indigo-900 animate-ping"></span>
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-indigo-900"></span>
+            </div>
+            <span className="hidden sm:inline font-bold text-xs tracking-wide">
+              Ask GovGuide AI
+            </span>
+            <span className="text-[10px] bg-indigo-800 text-indigo-200 px-1.5 py-0.5 rounded-full font-semibold hidden md:inline">
+              4.6K+ Schemes
+            </span>
+          </button>
+        </div>
       )}
 
       {/* Slide-over / Modal Chatbot Drawer */}
@@ -465,6 +499,7 @@ export default function App() {
         onClose={() => setIsChatbotOpen(false)}
         schemes={schemes}
         language={language}
+        onChangeLanguage={setLanguage}
         userProfile={userProfile}
         setUserProfile={setUserProfile}
         onSelectScheme={handleSelectScheme}
@@ -474,21 +509,26 @@ export default function App() {
         onToggleCompare={handleToggleCompare}
         isFullScreenMode={isChatbotFullScreen}
         onToggleFullScreen={() => setIsChatbotFullScreen(prev => !prev)}
+        initialMode={assistantInitialMode}
+        onNavigateTab={(tab) => {
+          setIsChatbotOpen(false);
+          setActiveTab(tab);
+        }}
       />
 
-      {/* Accessible Government Citizen Portal Footer */}
+      {/* Accessible Citizen Information Portal Footer */}
       <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 py-10 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center space-x-2 text-white font-bold text-base">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+              <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
               <span>GovGuide – Smart Government Scheme Finder</span>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed max-w-md">
-              A transparent, rule-driven citizen utility built for academic project demonstration and viva presentation. Employs deterministic Boolean relational evaluation for authentic welfare discovery across Central and State Governments.
+              A transparent, rule-driven citizen utility built as a student-developed academic project. Employs deterministic Boolean relational evaluation for welfare discovery across Central and State Government portals.
             </p>
-            <p className="text-[11px] text-slate-500">
-              Disclaimers: GovGuide is an informational tool. All eligibility criteria, financial disbursals, and final sanctions are governed solely by respective nodal ministries and official government gazettes.
+            <p className="text-[11px] text-slate-300 bg-slate-800/70 border border-slate-700/80 rounded-xl p-3 leading-relaxed">
+              GovGuide is an independent student-developed information platform. Scheme information is provided for awareness and guidance. Final eligibility verification and benefit approval are determined by the concerned government authorities.
             </p>
           </div>
 
