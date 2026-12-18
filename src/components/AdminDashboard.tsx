@@ -5,39 +5,42 @@ import {
   Trash2, 
   CheckCircle2, 
   AlertTriangle, 
-  FileText, 
-  Layers, 
-  History, 
-  Download, 
-  Upload, 
-  Clock,
-  Eye,
-  Edit3
+  Lock,
+  LogIn
 } from 'lucide-react';
-import { Scheme, SchemeStatus, VerificationHistory, FeedbackReport } from '../types';
+import { Scheme, VerificationHistory, FeedbackReport, UserAccount } from '../types';
 import { CATEGORIES } from '../data/categories';
 
 interface AdminDashboardProps {
   schemes: Scheme[];
-  onAddScheme: (newScheme: Scheme) => void;
+  onAddScheme: (newScheme: Scheme) => Promise<{ ok: boolean; error?: string }>;
   onUpdateScheme: (scheme: Scheme) => void;
-  onDeleteScheme: (id: string) => void;
+  onDeleteScheme: (id: string) => Promise<{ ok: boolean; error?: string }>;
   feedbacks: FeedbackReport[];
   onUpdateFeedbackStatus: (id: string, status: FeedbackReport['status']) => void;
   auditLogs: VerificationHistory[];
+  isAdmin: boolean;
+  user: UserAccount | null;
+  onOpenAdminLogin: () => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   schemes,
   onAddScheme,
-  onUpdateScheme,
   onDeleteScheme,
   feedbacks,
   onUpdateFeedbackStatus,
-  auditLogs
+  auditLogs,
+  isAdmin,
+  user,
+  onOpenAdminLogin
 }) => {
   const [activeTab, setActiveTab] = useState<'schemes' | 'drafts' | 'feedback' | 'audit'>('schemes');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // New Scheme Form State
   const [newSchemeName, setNewSchemeName] = useState('');
@@ -51,10 +54,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newAppUrl, setNewAppUrl] = useState('');
   const [newHelpline, setNewHelpline] = useState('1800-111-999');
 
-  const handleCreateScheme = (e: React.FormEvent) => {
+  if (!isAdmin) {
+    return (
+      <div className="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-10 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto shadow-sm">
+            <Lock className="w-7 h-7" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+            Administrator Sign-In Required
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+            Only logged-in administrators can add new government schemes, remove schemes, or manage the scheme catalog. Regular visitors and citizens can continue browsing and checking eligibility without logging in.
+          </p>
+
+          {user && user.role !== 'admin' && (
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Currently signed in as Citizen ({user.email}). Please sign in with Admin credentials.</span>
+            </div>
+          )}
+
+          <div className="pt-2">
+            <button
+              type="button"
+              id="admin-gate-signin-btn"
+              onClick={onOpenAdminLogin}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
+            >
+              <LogIn className="w-4 h-4 text-emerald-400" />
+              <span>Sign In as Admin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const handleCreateScheme = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSchemeName || !newMinistry || !newBenefits) {
-      alert('Please complete the mandatory fields.');
+    setActionError(null);
+    setActionSuccess(null);
+
+    if (!newSchemeName.trim() || !newMinistry.trim() || !newBenefits.trim()) {
+      setActionError('Please complete all mandatory scheme fields.');
       return;
     }
 
@@ -157,14 +200,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     };
 
-    onAddScheme(schemeObj);
+    setIsSubmitting(true);
+    const result = await onAddScheme(schemeObj);
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setActionError(result.error || 'Failed to add scheme. Admin login is required.');
+      return;
+    }
+
     setShowAddForm(false);
+    setActionSuccess(`Added "${schemeObj.scheme_name}" to the catalog.`);
     // Reset inputs
     setNewSchemeName('');
+    setNewShortName('');
     setNewMinistry('');
     setNewBenefits('');
     setNewAppUrl('');
     setNewSourceUrl('');
+  };
+
+  const handleConfirmDelete = async (schemeId: string) => {
+    setActionError(null);
+    setActionSuccess(null);
+    setIsSubmitting(true);
+    const result = await onDeleteScheme(schemeId);
+    setIsSubmitting(false);
+    setConfirmDeleteId(null);
+
+    if (!result.ok) {
+      setActionError(result.error || 'Failed to remove scheme. Admin login is required.');
+      return;
+    }
+    setActionSuccess('Scheme removed from the catalog.');
   };
 
   return (
@@ -183,13 +251,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <button
-          onClick={() => setShowAddForm(!showAddForm)}
-          className="w-full sm:w-auto justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0"
+          onClick={() => {
+            setActionError(null);
+            setShowAddForm(!showAddForm);
+          }}
+          className="w-full sm:w-auto justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{showAddForm ? 'Cancel Form' : 'Add New Government Scheme'}</span>
         </button>
       </div>
+
+      {actionError && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl text-xs font-medium flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{actionError}</span>
+        </div>
+      )}
+
+      {actionSuccess && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-xs font-medium flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{actionSuccess}</span>
+        </div>
+      )}
 
       {/* Add Scheme Modal Form */}
       {showAddForm && (
@@ -320,9 +405,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm"
+                disabled={isSubmitting}
+                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-lg shadow-sm cursor-pointer"
               >
-                Publish Scheme to Registry
+                {isSubmitting ? 'Saving...' : 'Publish Scheme to Registry'}
               </button>
             </div>
           </form>
@@ -403,14 +489,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {s.status}
                       </span>
                     </td>
-                    <td className="p-3 text-right space-x-2">
-                      <button
-                        onClick={() => onDeleteScheme(s.scheme_id)}
-                        className="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50"
-                        title="Archive scheme"
-                      >
-                        <Trash2 className="w-4 h-4 inline" />
-                      </button>
+                    <td className="p-3 text-right space-x-2 whitespace-nowrap">
+                      {confirmDeleteId === s.scheme_id ? (
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => handleConfirmDelete(s.scheme_id)}
+                            className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded cursor-pointer"
+                          >
+                            Confirm Remove
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(s.scheme_id)}
+                          className="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50 cursor-pointer"
+                          title="Remove scheme"
+                          aria-label={`Remove ${s.scheme_name}`}
+                        >
+                          <Trash2 className="w-4 h-4 inline" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

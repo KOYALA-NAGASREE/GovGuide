@@ -24,19 +24,57 @@ export default function App() {
   const [schemes, setSchemes] = useState<Scheme[]>(INITIAL_SCHEMES);
   const [isLoadingSchemes, setIsLoadingSchemes] = useState<boolean>(true);
 
-  // Load all 4,670 official welfare schemes from the MyScheme database on mount
+  // Load welfare schemes from static catalog and merge server-side admin updates
   useEffect(() => {
+    try {
+      localStorage.removeItem('govguide_user');
+    } catch {
+      // ignore storage errors
+    }
+
     async function loadOfficialCatalog() {
       try {
-        const response = await fetch('/data/schemes_catalog.json');
-        if (response.ok) {
-          const data = await response.json();
+        const [catalogRes, stateRes] = await Promise.all([
+          fetch('/data/schemes_catalog.json'),
+          fetch('/api/schemes/state').catch(() => null)
+        ]);
+
+        let baseSchemes: Scheme[] = INITIAL_SCHEMES;
+        if (catalogRes.ok) {
+          const data = await catalogRes.json();
           if (Array.isArray(data) && data.length > 0) {
-            setSchemes(data);
+            baseSchemes = data;
           }
         }
+
+        if (stateRes && stateRes.ok) {
+          const state = await stateRes.json();
+          const deletedSet = new Set<string>(
+            Array.isArray(state.deletedSchemeIds) ? state.deletedSchemeIds : []
+          );
+          const added: Scheme[] = Array.isArray(state.addedSchemes) ? state.addedSchemes : [];
+          const catalogSource: Scheme[] =
+            Array.isArray(state.replacedCatalog) && state.replacedCatalog.length > 0
+              ? state.replacedCatalog
+              : baseSchemes;
+
+          const addedIds = new Set(added.map((s) => s.scheme_id));
+          const merged = [
+            ...added.filter((s) => !deletedSet.has(s.scheme_id) && !deletedSet.has(s.slug)),
+            ...catalogSource.filter(
+              (s) => !addedIds.has(s.scheme_id) && !deletedSet.has(s.scheme_id) && !deletedSet.has(s.slug)
+            )
+          ];
+          setSchemes(merged);
+
+          if (Array.isArray(state.auditLogs) && state.auditLogs.length > 0) {
+            setAuditLogs(state.auditLogs);
+          }
+        } else {
+          setSchemes(baseSchemes);
+        }
       } catch (err) {
-        console.error('Failed to load official schemes catalog:', err);
+        console.error('Failed to load schemes catalog:', err);
       } finally {
         setIsLoadingSchemes(false);
       }
@@ -44,16 +82,36 @@ export default function App() {
     loadOfficialCatalog();
   }, []);
 
-  const handleResetToOfficial = async () => {
+  const handleResetToOfficial = async (): Promise<{ ok: boolean; error?: string }> => {
+    if (!isAdmin || !authToken) {
+      return { ok: false, error: 'Admin sign-in is required to reset the database.' };
+    }
     setIsLoadingSchemes(true);
     try {
+      const resetRes = await fetch('/api/schemes/reset', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      });
+      const resetData = await resetRes.json().catch(() => ({}));
+      if (!resetRes.ok) {
+        return { ok: false, error: resetData.error || 'Failed to reset database.' };
+      }
+
       const response = await fetch('/data/schemes_catalog.json');
       if (response.ok) {
         const data = await response.json();
         setSchemes(data);
+      } else {
+        setSchemes(INITIAL_SCHEMES);
       }
-    } catch (err) {
-      setSchemes(INITIAL_SCHEMES);
+      if (resetData.auditLog) {
+        setAuditLogs(prev => [resetData.auditLog, ...prev]);
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while resetting database.' };
     } finally {
       setIsLoadingSchemes(false);
     }
@@ -131,16 +189,16 @@ export default function App() {
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
   const [reportScheme, setReportScheme] = useState<Scheme | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authInitialTab, setAuthInitialTab] = useState<'citizen' | 'admin'>('citizen');
   const [isDatasetModalOpen, setIsDatasetModalOpen] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [isChatbotFullScreen, setIsChatbotFullScreen] = useState(false);
   const [assistantInitialMode, setAssistantInitialMode] = useState<'text' | 'voice'>('text');
 
-  // Authenticated User State
-  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
-    const user = localStorage.getItem('govguide_user');
-    return user ? JSON.parse(user) : null;
-  });
+  // Authenticated User State (memory-only, verified by backend token)
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const isAdmin = currentUser?.role === 'admin' && Boolean(authToken);
 
   // Feedbacks / Discrepancy Reports
   const [feedbacks, setFeedbacks] = useState<FeedbackReport[]>(() => {
@@ -186,14 +244,6 @@ export default function App() {
     localStorage.setItem('govguide_feedbacks', JSON.stringify(feedbacks));
   }, [feedbacks]);
 
-  useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('govguide_user', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('govguide_user');
-    }
-  }, [currentUser]);
-
   // Handlers
   const handleToggleSave = (schemeId: string) => {
     setSavedSchemeIds(prev => 
@@ -208,7 +258,6 @@ export default function App() {
         return prev.filter(s => s.scheme_id !== scheme.scheme_id);
       }
       if (prev.length >= 4) {
-        alert('You can compare up to 4 schemes simultaneously.');
         return prev;
       }
       return [...prev, scheme];
@@ -219,27 +268,83 @@ export default function App() {
     setComparedSchemes(prev => prev.filter(s => s.scheme_id !== schemeId));
   };
 
-  const handleAddScheme = (newScheme: Scheme) => {
-    setSchemes(prev => [newScheme, ...prev]);
-    setAuditLogs(prev => [
-      {
-        verification_id: `audit-${Date.now()}`,
-        scheme_id: newScheme.scheme_id,
-        scheme_name: newScheme.scheme_name,
-        field_changed: 'CREATE_SCHEME',
-        old_value: 'None',
-        new_value: 'Active',
-        changed_by: currentUser?.name || 'Project Admin',
-        reason: 'New scheme indexed from government notification',
-        changed_at: new Date().toISOString().split('T')[0]
-      },
-      ...prev
-    ]);
+  const handleAddScheme = async (newScheme: Scheme): Promise<{ ok: boolean; error?: string }> => {
+    if (!isAdmin || !authToken) {
+      return { ok: false, error: 'Only logged-in administrators can add schemes.' };
+    }
+    try {
+      const res = await fetch('/api/schemes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ scheme: newScheme })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.error || 'Failed to add scheme.' };
+      }
+      const createdScheme: Scheme = data.scheme || newScheme;
+      setSchemes(prev => [createdScheme, ...prev]);
+      if (data.auditLog) {
+        setAuditLogs(prev => [data.auditLog, ...prev]);
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while adding scheme.' };
+    }
   };
 
-  const handleDeleteScheme = (schemeId: string) => {
-    if (confirm('Are you sure you want to archive this scheme?')) {
-      setSchemes(prev => prev.filter(s => s.scheme_id !== schemeId));
+  const handleDeleteScheme = async (schemeId: string): Promise<{ ok: boolean; error?: string }> => {
+    if (!isAdmin || !authToken) {
+      return { ok: false, error: 'Only logged-in administrators can remove schemes.' };
+    }
+    try {
+      const res = await fetch(`/api/schemes/${encodeURIComponent(schemeId)}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.error || 'Failed to remove scheme.' };
+      }
+      setSchemes(prev => prev.filter(s => s.scheme_id !== schemeId && s.slug !== schemeId));
+      if (data.auditLog) {
+        setAuditLogs(prev => [data.auditLog, ...prev]);
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while removing scheme.' };
+    }
+  };
+
+  const handleUpdateCatalog = async (newSchemes: Scheme[]): Promise<{ ok: boolean; error?: string }> => {
+    if (!isAdmin || !authToken) {
+      return { ok: false, error: 'Only logged-in administrators can update the dataset.' };
+    }
+    try {
+      const res = await fetch('/api/schemes/catalog', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ schemes: newSchemes })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.error || 'Failed to update dataset.' };
+      }
+      setSchemes(newSchemes);
+      if (data.auditLog) {
+        setAuditLogs(prev => [data.auditLog, ...prev]);
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while updating dataset.' };
     }
   };
 
@@ -280,8 +385,14 @@ export default function App() {
         savedCount={savedSchemeIds.length}
         compareCount={comparedSchemes.length}
         user={currentUser}
-        onOpenAuth={() => setIsAuthOpen(true)}
-        onLogout={() => setCurrentUser(null)}
+        onOpenAuth={() => {
+          setAuthInitialTab('citizen');
+          setIsAuthOpen(true);
+        }}
+        onLogout={() => {
+          setCurrentUser(null);
+          setAuthToken(null);
+        }}
         onOpenDataset={() => setIsDatasetModalOpen(true)}
       />
 
@@ -386,6 +497,12 @@ export default function App() {
             feedbacks={feedbacks}
             onUpdateFeedbackStatus={handleUpdateFeedbackStatus}
             auditLogs={auditLogs}
+            isAdmin={isAdmin}
+            user={currentUser}
+            onOpenAdminLogin={() => {
+              setAuthInitialTab('admin');
+              setIsAuthOpen(true);
+            }}
           />
         )}
       </main>
@@ -433,8 +550,12 @@ export default function App() {
         <AuthModal
           isOpen={isAuthOpen}
           onClose={() => setIsAuthOpen(false)}
-          onLogin={(user) => setCurrentUser(user)}
+          onLogin={(user, token) => {
+            setCurrentUser(user);
+            setAuthToken(token);
+          }}
           language={language}
+          initialTab={authInitialTab}
         />
       )}
 
@@ -444,8 +565,14 @@ export default function App() {
           isOpen={isDatasetModalOpen}
           onClose={() => setIsDatasetModalOpen(false)}
           schemes={schemes}
-          onUpdateSchemes={(newSchemes) => setSchemes(newSchemes)}
+          onUpdateSchemes={handleUpdateCatalog}
           onResetDatabase={handleResetToOfficial}
+          isAdmin={isAdmin}
+          onOpenAdminLogin={() => {
+            setIsDatasetModalOpen(false);
+            setAuthInitialTab('admin');
+            setIsAuthOpen(true);
+          }}
         />
       )}
 
@@ -541,7 +668,9 @@ export default function App() {
               <li><button onClick={() => setIsCompareModalOpen(true)} className="hover:text-white">Side-by-Side Scheme Comparison</button></li>
               <li><button onClick={() => setActiveTab('categories')} className="hover:text-white">Browse by Welfare Category</button></li>
               <li><button onClick={() => setActiveTab('admin')} className="hover:text-white">Admin Verification Dashboard</button></li>
-              <li><button onClick={() => setIsDatasetModalOpen(true)} className="text-emerald-400 hover:text-emerald-300 font-medium">MyScheme Dataset & Ingestion</button></li>
+              {isAdmin && (
+                <li><button onClick={() => setIsDatasetModalOpen(true)} className="text-emerald-400 hover:text-emerald-300 font-medium">MyScheme Dataset & Ingestion</button></li>
+              )}
             </ul>
           </div>
 

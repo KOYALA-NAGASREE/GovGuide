@@ -60,6 +60,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  const isAdmin = user?.role === 'admin';
+
   const navItems = [
     { id: 'home', label: t.search_schemes, icon: Search },
     { id: 'assistant', label: t.ai_assistant || 'AI Assistant', icon: Bot, badge: 'AI' },
@@ -69,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'categories', label: t.browse_categories, icon: Layers },
     { id: 'compare', label: t.scheme_comparison, icon: Scale, count: compareCount },
     { id: 'saved', label: t.saved_schemes, icon: Bookmark, count: savedCount },
-    { id: 'admin', label: t.admin_portal, icon: ShieldCheck }
+    { id: 'admin', label: t.admin_portal, icon: ShieldCheck, badge: isAdmin ? 'Active' : undefined }
   ];
 
   return (
@@ -193,11 +195,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
             </div>
 
-            {onOpenDataset && (
+            {onOpenDataset && isAdmin && (
               <button
                 onClick={onOpenDataset}
-                className="hidden lg:flex items-center space-x-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 font-medium px-2.5 py-1.5 rounded-lg border border-slate-700 transition-colors"
-                title="Manage MyScheme Dataset / Upload CSV"
+                className="hidden lg:flex items-center space-x-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 font-medium px-2.5 py-1.5 rounded-lg border border-slate-700 transition-colors cursor-pointer"
+                title="Manage MyScheme Dataset / Upload CSV (Admin Only)"
               >
                 <Database className="w-3.5 h-3.5 text-emerald-400" />
                 <span>MyScheme Data</span>

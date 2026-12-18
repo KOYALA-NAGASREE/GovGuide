@@ -11,17 +11,19 @@ import {
   Layers, 
   ExternalLink,
   ShieldCheck,
-  Zap
+  Lock,
+  LogIn
 } from 'lucide-react';
 import { Scheme } from '../types';
-import { INITIAL_SCHEMES } from '../data/schemes';
 
 interface DatasetManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   schemes: Scheme[];
-  onUpdateSchemes: (newSchemes: Scheme[]) => void;
-  onResetDatabase: () => void;
+  onUpdateSchemes: (newSchemes: Scheme[]) => Promise<{ ok: boolean; error?: string }>;
+  onResetDatabase: () => Promise<{ ok: boolean; error?: string }>;
+  isAdmin: boolean;
+  onOpenAdminLogin: () => void;
 }
 
 export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
@@ -29,7 +31,9 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
   onClose,
   schemes,
   onUpdateSchemes,
-  onResetDatabase
+  onResetDatabase,
+  isAdmin,
+  onOpenAdminLogin
 }) => {
   const [importStatus, setImportStatus] = useState<{
     type: 'idle' | 'success' | 'error';
@@ -166,8 +170,11 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
       try {
+        if (!isAdmin) {
+          throw new Error('Only logged-in administrators can update the scheme catalog.');
+        }
         const content = evt.target?.result as string;
         let imported: Scheme[] = [];
 
@@ -182,7 +189,10 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
           throw new Error('No valid scheme records found in file.');
         }
 
-        onUpdateSchemes(imported);
+        const res = await onUpdateSchemes(imported);
+        if (res && !res.ok) {
+          throw new Error(res.error || 'Admin login required to update schemes.');
+        }
         setImportStatus({
           type: 'success',
           message: `Successfully loaded ${imported.length} schemes from ${file.name}!`,
@@ -294,53 +304,87 @@ export const DatasetManagerModal: React.FC<DatasetManagerModalProps> = ({
             </div>
           )}
 
-          {/* Upload Dropzone / Ingestion */}
-          <div className="border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-2xl p-6 text-center transition-colors bg-slate-50/50">
-            <UploadCloud className="w-10 h-10 text-indigo-500 mx-auto mb-2" />
-            <h4 className="text-sm font-bold text-slate-900">
-              Upload / Ingest schemes.csv or schemes.json
-            </h4>
-            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-              Drag and drop your downloaded <strong>schemes.csv</strong> or <strong>schemes.json</strong> file from Kaggle or MyScheme to instantly replace or update the live catalog.
-            </p>
-            <input 
-              ref={fileInputRef}
-              type="file" 
-              accept=".csv,.json" 
-              onChange={handleFileUpload}
-              className="hidden" 
-              id="file-dataset-input"
-            />
-            <div className="mt-4 flex justify-center gap-3">
+          {/* Upload Dropzone / Ingestion (Admins Only) */}
+          {isAdmin ? (
+            <div className="border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-2xl p-6 text-center transition-colors bg-slate-50/50">
+              <UploadCloud className="w-10 h-10 text-indigo-500 mx-auto mb-2" />
+              <h4 className="text-sm font-bold text-slate-900">
+                Upload / Ingest schemes.csv or schemes.json
+              </h4>
+              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                Drag and drop your downloaded <strong>schemes.csv</strong> or <strong>schemes.json</strong> file from Kaggle or MyScheme to instantly replace or update the live catalog.
+              </p>
+              <input 
+                ref={fileInputRef}
+                type="file" 
+                accept=".csv,.json" 
+                onChange={handleFileUpload}
+                className="hidden" 
+                id="file-dataset-input"
+              />
+              <div className="mt-4 flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
+                >
+                  Browse CSV or JSON File
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="border border-amber-200 bg-amber-50 rounded-2xl p-5 text-center space-y-3">
+              <Lock className="w-8 h-8 text-amber-600 mx-auto" />
+              <div>
+                <h4 className="text-sm font-bold text-slate-900">Admin Sign-In Required for Dataset Modifications</h4>
+                <p className="text-xs text-slate-600 mt-1">
+                  Only logged-in administrators can upload, replace, or reset the scheme catalog.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all"
+                onClick={() => {
+                  onClose();
+                  onOpenAdminLogin();
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl cursor-pointer"
               >
-                Browse CSV or JSON File
+                <LogIn className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Sign In as Admin</span>
               </button>
             </div>
-          </div>
+          )}
 
           {/* Database Operations & Reset */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
-            <button
-              onClick={() => {
-                onResetDatabase();
-                setImportStatus({
-                  type: 'success',
-                  message: 'Reset complete! Reloaded MyScheme reference baseline database.'
-                });
-              }}
-              className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reset to MyScheme Baseline</span>
-            </button>
+            {isAdmin ? (
+              <button
+                onClick={async () => {
+                  const res = await onResetDatabase();
+                  if (res && !res.ok) {
+                    setImportStatus({
+                      type: 'error',
+                      message: res.error || 'Admin login required to reset database.'
+                    });
+                    return;
+                  }
+                  setImportStatus({
+                    type: 'success',
+                    message: 'Reset complete! Reloaded MyScheme reference baseline database.'
+                  });
+                }}
+                className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Reset to MyScheme Baseline</span>
+              </button>
+            ) : (
+              <span className="text-[11px] text-slate-500 font-medium">Read-only view (Admin login required to edit)</span>
+            )}
 
             <button
               onClick={handleExportJSON}
-              className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-300 hover:border-slate-400 px-3.5 py-2 rounded-xl transition-colors shadow-2xs"
+              className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-300 hover:border-slate-400 px-3.5 py-2 rounded-xl transition-colors shadow-2xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Database (JSON)</span>
